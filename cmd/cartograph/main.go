@@ -28,6 +28,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/infccna-hash/Cartograph/internal/diff"
 	"github.com/infccna-hash/Cartograph/internal/discover"
 	"github.com/infccna-hash/Cartograph/internal/probe"
 	"github.com/infccna-hash/Cartograph/internal/snmp"
@@ -49,6 +50,8 @@ func main() {
 		err = runDiscover(os.Args[2:])
 	case "render":
 		err = runRender(os.Args[2:], os.Stdout)
+	case "diff":
+		err = runDiff(os.Args[2:], os.Stdout)
 	case "version", "--version":
 		fmt.Println("cartograph", version)
 	case "help", "-h", "--help":
@@ -70,6 +73,7 @@ func usage(w io.Writer) {
 Commands:
   discover   sweep, poll and map the networks in --scope
   render     print a saved topology.json as text, Mermaid or Graphviz
+  diff       compare two topology.json files: what changed?
   version    print the version
 
 Run "cartograph <command> -h" for the options of a command.
@@ -87,10 +91,7 @@ func runDiscover(args []string) error {
 	var scope, seeds listFlag
 	fs.Var(&scope, "scope", "network Cartograph may contact, CIDR (repeatable, required), e.g. 192.168.99.0/24")
 	fs.Var(&seeds, "seed", "extra address to SNMP-poll even if it does not answer ping (repeatable; must be inside scope)")
-	community := fs.String("community", "", "SNMPv2c read-only community (or set CARTOGRAPH_SNMP_COMMUNITY, which keeps it out of shell history)")
-	snmpTimeout := fs.Duration("snmp-timeout", 2*time.Second, "time to wait for each SNMP answer")
-	snmpRetries := fs.Int("snmp-retries", 1, "SNMP retries per request")
-	snmpPort := fs.Uint("snmp-port", 161, "SNMP UDP port")
+	snmpFlags := addSNMPFlags(fs)
 	pingTimeout := fs.Duration("ping-timeout", time.Second, "time to wait for ping replies after each round")
 	arpPath := fs.String("arp", sweep.ProcNetARP, "the collector's ARP cache to read (\"\" to skip)")
 	outDir := fs.String("out", "runs", "folder for run results")
@@ -123,14 +124,11 @@ func runDiscover(args []string) error {
 		}
 		fmt.Fprintf(os.Stderr, "REPLAY MODE: answers come from %s, not from the network\n", *replay)
 	} else {
-		c := *community
-		if c == "" {
-			c = os.Getenv("CARTOGRAPH_SNMP_COMMUNITY")
+		client, err := snmpFlags.client()
+		if err != nil {
+			return err
 		}
-		if c == "" {
-			return errors.New("no SNMP community: use --community or set CARTOGRAPH_SNMP_COMMUNITY")
-		}
-		var w snmp.Walker = &snmp.Client{Community: c, Port: uint16(*snmpPort), Timeout: *snmpTimeout, Retries: *snmpRetries}
+		var w snmp.Walker = client
 		if *record {
 			recorder = snmp.NewRecorder(w)
 			w = recorder
@@ -253,22 +251,47 @@ func printSummary(w io.Writer, t *topology.Topology) {
 	fmt.Fprintf(w, "\nCartograph topology  (scope %s, %s)\n", strings.Join(t.Scope, ", "), t.GeneratedAt)
 	fmt.Fprintf(w, "  network devices: %d (%d verified, %d reported)   hosts: %d\n",
 		s.NetworkDevices, s.DevicesVerified, s.DevicesReported, s.Hosts)
-	fmt.Fprintf(w, "  links: %d verified, %d reported   segments: %d (inferred)\n",
-		s.LinksVerified, s.LinksReported, s.Segments)
+	fmt.Fprintf(w, "  links: %d verified, %d reported, %d inferred   segments: %d (inferred)   VLANs: %d\n",
+		s.LinksVerified, s.LinksReported, s.LinksInferred, s.Segments, len(t.VLANs))
 
 	names := map[string]string{}
 	fmt.Fprintln(w, "\nDevices")
 	for _, d := range t.Devices {
 		names[d.ID] = d.Name
-		fmt.Fprintf(w, "  %-9s %-22s %-15s %s\n", d.Status, d.Name, d.ManagementIP, cut(d.Platform, 60))
+		what := d.Platform
+		if d.Model != "" {
+			what = d.Model + "  serial " + d.Serial + "  " + d.Software
+		}
+		fmt.Fprintf(w, "  %-9s %-22s %-15s %s\n", d.Status, d.Name, d.ManagementIP, cut(what, 60))
 	}
 	fmt.Fprintln(w, "\nLinks")
 	if len(t.Links) == 0 {
 		fmt.Fprintln(w, "  (none: no LLDP/CDP neighbor data)")
 	}
 	for _, l := range t.Links {
-		fmt.Fprintf(w, "  %-9s %s %s  <->  %s %s   [%s]\n", l.Status,
-			names[l.A.Device], l.A.Port, names[l.B.Device], l.B.Port, strings.Join(l.Protocols, "+"))
+		extra := ""
+		if l.STPBlocked {
+			extra = "  (STP blocking: standby path)"
+		}
+		fmt.Fprintf(w, "  %-9s %s %s  <->  %s %s   [%s]%s\n", l.Status,
+			names[l.A.Device], l.A.Port, names[l.B.Device], l.B.Port, strings.Join(l.Protocols, "+"), extra)
+	}
+	if len(t.VLANs) > 0 {
+		fmt.Fprintln(w, "\nVLANs")
+		for _, v := range t.VLANs {
+			var sw, hosts []string
+			for _, id := range v.Switches {
+				sw = append(sw, names[id])
+			}
+			for _, id := range v.Hosts {
+				hosts = append(hosts, names[id])
+			}
+			fmt.Fprintf(w, "  %-5d %-12s switches: %s", v.ID, v.Name, strings.Join(sw, ", "))
+			if len(hosts) > 0 {
+				fmt.Fprintf(w, "   hosts: %s", strings.Join(hosts, ", "))
+			}
+			fmt.Fprintln(w)
+		}
 	}
 	fmt.Fprintln(w, "\nSegments (inferred from IP configuration)")
 	for _, sg := range t.Segments {
@@ -291,4 +314,46 @@ func cut(s string, n int) string {
 		return s
 	}
 	return s[:n-3] + "..."
+}
+
+func readTopology(path string) (*topology.Topology, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var t topology.Topology
+	if err := json.Unmarshal(b, &t); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return &t, nil
+}
+
+func runDiff(args []string, out io.Writer) error {
+	fs := flag.NewFlagSet("diff", flag.ExitOnError)
+	oldPath := fs.String("old", "", "the earlier topology.json (required)")
+	newPath := fs.String("new", "", "the later topology.json (required)")
+	asJSON := fs.Bool("json", false, "print JSON instead of text")
+	fs.Parse(args)
+	if *oldPath == "" || *newPath == "" {
+		return errors.New("--old and --new are required")
+	}
+	o, err := readTopology(*oldPath)
+	if err != nil {
+		return err
+	}
+	n, err := readTopology(*newPath)
+	if err != nil {
+		return err
+	}
+	r := diff.Compare(o, n)
+	if *asJSON {
+		b, _ := json.MarshalIndent(r, "", "  ")
+		fmt.Fprintln(out, string(b))
+		return nil
+	}
+	fmt.Fprintf(out, "Changes from %s to %s: %d\n", r.Old, r.New, len(r.Changes))
+	for _, c := range r.Changes {
+		fmt.Fprintf(out, "  %-15s %-8s %s\n", c.Kind, c.Element, c.Detail)
+	}
+	return nil
 }

@@ -59,7 +59,10 @@ func Mermaid(t *Topology) string {
 		if l.Status != StatusVerified {
 			arrow = "-.-"
 		}
-		label := mermaidText(fmt.Sprintf("%s ↔ %s", ShortPort(l.A.Port), ShortPort(l.B.Port)))
+		label := mermaidText(strings.Trim(fmt.Sprintf("%s ↔ %s", ShortPort(l.A.Port), ShortPort(l.B.Port)), " ↔"))
+		if l.STPBlocked {
+			label += " (STP blocked)"
+		}
 		fmt.Fprintf(&b, "  %s %s|\"%s\"| %s\n", nodeID(l.A.Device), arrow, label, nodeID(l.B.Device))
 	}
 	for _, s := range t.Segments {
@@ -104,8 +107,14 @@ func DOT(t *Topology) string {
 	}
 	for _, l := range t.Links {
 		style, width := "solid", "2"
-		if l.Status != StatusVerified {
+		switch {
+		case l.Status == StatusInferred:
+			style, width = "dotted", "1"
+		case l.Status != StatusVerified:
 			style, width = "dashed", "1"
+		}
+		if l.STPBlocked {
+			width = "1"
 		}
 		fmt.Fprintf(&b, "  %q -- %q [taillabel=%q, headlabel=%q, style=%s, penwidth=%s, tooltip=%q];\n",
 			nodeID(l.A.Device), nodeID(l.B.Device), ShortPort(l.A.Port), ShortPort(l.B.Port), style, width,

@@ -94,7 +94,7 @@ func device(t *topology.Topology, id string) *topology.Device {
 }
 
 // The acceptance test of Milestone 001, on the simulated lab: compare the
-// discovered topology with the lab's real wiring (testdata/lab-001/generate.py).
+// discovered topology with the lab's real wiring (testdata/gen/labgen.py).
 func TestLab001DiscoversTheWiring(t *testing.T) {
 	topo := run(t, &spyWalker{inner: snmp.NewReplay(lab + "/snmp")}).Topology
 
@@ -134,7 +134,8 @@ func TestNeverContactsAddressesOutsideScope(t *testing.T) {
 	spy := &spyWalker{inner: snmp.NewReplay(lab + "/snmp")}
 	run(t, spy)
 	scope, _ := ParseScope(labScope)
-	for ip := range spy.contacts {
+	for target := range spy.contacts {
+		ip, _ := snmp.SplitTarget(target) // "192.168.99.11@1" is a VLAN context of .11
 		if !contains(scope, ip) {
 			t.Errorf("contacted %s, which is outside the scope", ip)
 		}
@@ -164,8 +165,8 @@ func TestOneSidedNeighborReports(t *testing.T) {
 	cdpHidden := &spyWalker{inner: w, hide: map[string]string{"192.168.99.11": "1.3.6.1.4.1.9.9.23"}}
 	topo := run(t, cdpHidden).Topology
 	for _, l := range topo.Links {
-		if l.A.Device != "dev:sw1" && l.B.Device != "dev:sw1" {
-			continue
+		if (l.A.Device != "dev:sw1" && l.B.Device != "dev:sw1") || l.Status == topology.StatusInferred {
+			continue // hosts placed from the MAC table are not neighbor reports
 		}
 		if l.Status != topology.StatusReported {
 			t.Errorf("%s: %s, want reported", l.ID, l.Status)

@@ -30,6 +30,12 @@ type Device struct {
 	ARP        []ARPEntry  `json:"arp"`
 	Neighbors  []Neighbor  `json:"neighbors"`
 
+	// Layer 2 (Milestone 002). Empty on routers.
+	Inventory *Inventory `json:"inventory,omitempty"`
+	VLANs     []VLAN     `json:"vlans,omitempty"`
+	FDB       []FDBEntry `json:"fdb,omitempty"`
+	STP       []STPEntry `json:"stp,omitempty"`
+
 	// Problems that did not stop the poll, e.g. "LLDP-MIB returned nothing".
 	Warnings []string `json:"warnings"`
 }
@@ -46,6 +52,10 @@ type Interface struct {
 	MAC       string `json:"mac,omitempty"`
 	Admin     string `json:"admin_status,omitempty"`
 	Oper      string `json:"oper_status,omitempty"`
+
+	// Switch ports only: "access" (one VLAN, AccessVLAN) or "trunk" (many VLANs, 802.1Q tagged).
+	Mode       string `json:"mode,omitempty"`
+	AccessVLAN int    `json:"access_vlan,omitempty"`
 }
 
 // Label is the best human name for the interface: the long ifDescr if we
@@ -141,6 +151,8 @@ func Poll(ctx context.Context, w snmp.Walker, target string) (*Device, error) {
 	d.Interfaces = collectInterfaces(walkCol)
 	d.Addresses = collectAddresses(walkCol)
 	d.ARP = collectARP(walkCol)
+
+	collectL2(ctx, w, target, d, walkCol)
 
 	lldp := collectLLDP(ctx, w, target, d)
 	cdp := collectCDP(ctx, w, target, d)

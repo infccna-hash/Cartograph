@@ -20,7 +20,9 @@ flowchart LR
   n_dev_r2 ===|"Gi0/1 ↔ Gi0/0"| n_dev_sw2
   n_dev_r2 -.-|"Gi0/2 ↔ Gi0/0"| n_dev_r3
   n_dev_sw1 ===|"Gi0/1 ↔ Gi0/1"| n_dev_sw2
-  n_dev_sw1 ===|"Gi0/2 ↔ Gi0/2"| n_dev_sw2
+  n_dev_sw1 ===|"Gi0/2 ↔ Gi0/2 (STP blocked)"| n_dev_sw2
+  n_host_192_168_99_100 -.-|"Gi1/0"| n_dev_sw1
+  n_host_192_168_99_50 -.-|"Gi1/0"| n_dev_sw2
   s_10_0_12_0_30 -.- n_dev_r1
   s_10_0_12_0_30 -.- n_dev_r2
   s_10_0_23_0_24 -.- n_dev_r2

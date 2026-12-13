@@ -32,6 +32,9 @@ type builder struct {
 	macOwner map[string]string          // interface MAC -> device ID
 	links    map[string]*linkAcc
 	warnings []string
+
+	stpBlocked map[string][]string // endpoint key -> VLANs where STP blocks it
+	vlans      map[int]*VLAN
 }
 
 // linkAcc collects the neighbor claims about one link before deciding its status.
@@ -51,10 +54,16 @@ func Build(in Input) *Topology {
 		ownerOf:  map[string]string{},
 		macOwner: map[string]string{},
 		links:    map[string]*linkAcc{},
+
+		stpBlocked: map[string][]string{},
+		vlans:      map[int]*VLAN{},
 	}
 	b.addPolledDevices()
+	b.addL2Details()
 	b.addNeighborLinks()
+	b.markBlockedLinks()
 	b.addHosts()
+	b.placeHosts()
 	segments := b.buildSegments()
 	return b.finish(segments)
 }
@@ -448,13 +457,17 @@ func (b *builder) finish(segments []Segment) *Topology {
 	for _, k := range sortedKeys(b.links) {
 		l := b.links[k].link
 		t.Links = append(t.Links, l)
-		if l.Status == StatusVerified {
+		switch l.Status {
+		case StatusVerified:
 			t.Summary.LinksVerified++
-		} else {
+		case StatusInferred:
+			t.Summary.LinksInferred++
+		default:
 			t.Summary.LinksReported++
 		}
 	}
 	t.Summary.Segments = len(t.Segments)
+	t.VLANs = b.vlanList()
 	for _, ip := range sortedKeys(b.in.SNMPFailures) {
 		why := b.in.SNMPFailures[ip]
 		if _, isHost := b.devices["host:"+ip]; isHost {

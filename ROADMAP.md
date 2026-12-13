@@ -21,7 +21,7 @@ Autonomy level for the whole first year: **Observe → Understand → Recommend*
 
 `cmd/netprobe`: the local machine's interfaces, IPv4 addresses and default gateway as JSON facts (value, status, source, observed_at). This created the Fact model that everything else reuses.
 
-## Milestone 001: Discover a network automatically (days 1-15, this PR)
+## Milestone 001: Discover a network automatically (days 1-15, built)
 
 **Goal:** point Cartograph at a GNS3 lab and get back a topology that matches the real wiring, with every device and link marked verified, reported, observed or inferred, and the evidence for each.
 
@@ -34,7 +34,7 @@ Autonomy level for the whole first year: **Observe → Understand → Recommend*
 
 **Acceptance test:** run against the GNS3 lab in [docs/lab/gns3-lab-001.md](docs/lab/gns3-lab-001.md) and compare the output with the lab's real cabling. Passes on the simulated lab in `testdata/lab-001` today; the real-lab run is still to do.
 
-## Milestone 002: Inventory and layer 2 topology (days 16-30)
+## Milestone 002: Inventory and layer 2 topology (days 16-30, built)
 
 **Goal:** know what every device is and where every host plugs in.
 
@@ -45,7 +45,7 @@ Autonomy level for the whole first year: **Observe → Understand → Recommend*
 - SNMPv3 (authPriv), so the community string is no longer sent in clear text
 - **compare runs:** "what changed since the last discovery?" (first step of the digital twin)
 
-**Acceptance test:** add VLANs, inter-VLAN routing and two Linux servers to the GNS3 lab; Cartograph places each server on the right switch port and VLAN.
+**Acceptance test:** add VLANs, inter-VLAN routing and two Linux servers to the GNS3 lab ([docs/lab/gns3-lab-002.md](docs/lab/gns3-lab-002.md)); Cartograph places each server on the right switch port and VLAN. Passes on the simulated `testdata/lab-002`.
 
 ## Milestone 003: Monitoring (days 31-45)
 

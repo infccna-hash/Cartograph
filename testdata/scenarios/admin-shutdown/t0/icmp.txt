@@ -1,0 +1,9 @@
+# SYNTHETIC: addresses that answered ICMP echo (scenario admin-shutdown, t0 healthy)
+10.0.12.1
+10.0.12.2
+192.168.99.1
+192.168.99.2
+192.168.99.11
+192.168.99.12
+192.168.99.50
+192.168.99.100

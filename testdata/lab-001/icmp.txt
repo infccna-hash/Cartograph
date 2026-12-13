@@ -1,4 +1,4 @@
-# SYNTHETIC: addresses that answered ICMP echo in lab-001
+# SYNTHETIC: addresses that answered ICMP echo (lab-001)
 10.0.12.1
 10.0.12.2
 192.168.99.1
