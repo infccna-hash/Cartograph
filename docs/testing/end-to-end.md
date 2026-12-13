@@ -66,7 +66,8 @@ depends on them.
 ## Step 1 (Milestone 001): discovery on lab 001
 
 Build the lab exactly as in [docs/lab/gns3-lab-001.md](../lab/gns3-lab-001.md)
-(topology, device configs, collector address 192.168.99.100).
+(c7200 routers, IOU L2 switches, VPCS, and your computer as the
+collector at 192.168.99.100 through a tap interface).
 
 1. Check the lab by hand ("Check the lab before running Cartograph" in that
    guide): ping, `snmpget`, `show cdp neighbors`, `show lldp neighbors`.
@@ -80,9 +81,9 @@ Build the lab exactly as in [docs/lab/gns3-lab-001.md](../lab/gns3-lab-001.md)
 3. Go through the **acceptance checklist** in the lab guide, line by line.
    In short:
    - [ ] 4 verified devices (R1, R2, SW1, SW2)
-   - [ ] R3 **reported** (seen by R2's CDP, outside the scope) and never contacted: `sudo tcpdump -ni <if> host 10.0.23.3` stays silent during a run
+   - [ ] R3 **reported** (seen by R2's CDP, outside the scope) and never contacted: `sudo tcpdump -ni tap0 host 10.0.23.3` stays silent during a run
    - [ ] 5 verified links, ports matching `show cdp neighbors` on both ends
-   - [ ] R2 Gi0/2 to R3 one-sided (reported)
+   - [ ] R2 Gi3/0 to R3 Gi1/0 one-sided (reported)
    - [ ] PC1 and the collector observed
    - [ ] 3 segments: 192.168.99.0/24, 10.0.12.0/30, 10.0.23.0/24
 4. Render the map and compare it with your GNS3 canvas:
@@ -147,10 +148,10 @@ read the events, repair, wait for the recovery events.
 
 | Failure | Do it in GNS3 | Expected events (at least) |
 |---|---|---|
-| link down | delete or suspend the R1 Gi0/0 to R2 Gi0/0 link | interface-down on both, neighbor-lost, ospf-adjacency-down both ways |
-| admin shutdown | R2: `interface Gi0/0`, `shutdown` | interface-shutdown on R2, interface-down on R1, neighbor-lost, OSPF down |
-| OSPF MTU mismatch | R2 Gi0/0: `ip mtu 1400` | mtu-changed, OSPF down (state EXSTART/EXCHANGE) |
-| subnet mismatch | R2 Gi0/0: `ip address 10.0.12.6 255.255.255.252` | address-changed, OSPF down |
+| link down | delete or suspend the R1 Gi1/0 to R2 Gi1/0 link | interface-down on both, neighbor-lost, ospf-adjacency-down both ways |
+| admin shutdown | R2: `interface Gi1/0`, `shutdown` | interface-shutdown on R2, interface-down on R1, neighbor-lost, OSPF down |
+| OSPF MTU mismatch | R2 Gi1/0: `ip mtu 1400` | mtu-changed, OSPF down (state EXSTART/EXCHANGE) |
+| subnet mismatch | R2 Gi1/0: `ip address 10.0.12.6 255.255.255.252` | address-changed, OSPF down |
 | switch down | stop SW2 | device-unreachable SW2, its neighbors' ports down, PC1 unreachable |
 | errors | hard to make in GNS3; skip, or use a link filter with packet corruption | errors-increasing |
 

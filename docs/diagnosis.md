@@ -67,6 +67,10 @@ summary says so.
 
 `go test ./internal/diagnose/` checks that each scenario gives exactly this:
 
+The simulated scenarios use IOSv port names (R1-R2 on Gi0/0). In the real
+lab with c7200 routers and IOU switches, the same link is R1 Gi1/0 to R2
+Gi1/0 and PC1 hangs off SW2 Et0/3 (see [gns3-lab-001.md](lab/gns3-lab-001.md)).
+
 | Scenario | Diagnosis | Confidence | Cut off |
 |---|---|---|---|
 | healthy | none | | |

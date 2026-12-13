@@ -58,7 +58,7 @@ func CanonicalPort(p string) string {
 var shortForms = []struct{ long, short string }{
 	{"TenGigabitEthernet", "Te"}, {"GigabitEthernet", "Gi"}, {"FastEthernet", "Fa"},
 	{"TwentyFiveGigE", "Twe"}, {"FortyGigabitEthernet", "Fo"}, {"HundredGigE", "Hu"},
-	{"Ethernet", "Eth"}, {"Port-channel", "Po"}, {"Loopback", "Lo"}, {"Serial", "Se"},
+	{"Ethernet", "Et"}, {"Port-channel", "Po"}, {"Loopback", "Lo"}, {"Serial", "Se"},
 }
 
 // ShortPort abbreviates a port name for diagrams: "GigabitEthernet0/1" -> "Gi0/1".
