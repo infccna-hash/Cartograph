@@ -1,0 +1,60 @@
+# Runs on every push and pull request: the same checks you run locally.
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: carto
+          POSTGRES_PASSWORD: carto
+          POSTGRES_DB: cartograph_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U carto" --health-interval 5s --health-retries 20
+    strategy:
+      matrix:
+        go: ["1.21", "stable"]   # the oldest supported version, and the newest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+      - name: gofmt
+        run: test -z "$(gofmt -l $(git ls-files '*.go'))" || (gofmt -l $(git ls-files '*.go'); exit 1)
+      - run: go vet ./...
+      - name: tests (with PostgreSQL)
+        env:
+          CARTOGRAPH_TEST_DB: postgres://carto:carto@localhost:5432/cartograph_test?sslmode=disable
+        run: go test -race ./...
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: committed web/dist matches the source
+        run: git diff --exit-code -- web/dist || (echo "run 'cd web && npm run build' and commit web/dist"; exit 1)
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target server -t cartograph-server:ci .
+      - run: docker build --target collector -t cartograph-collector:ci .

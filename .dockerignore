@@ -1,0 +1,8 @@
+.git
+web/node_modules
+/cartograph
+/cartograph-server
+/netprobe
+/runs
+*.env
+.env

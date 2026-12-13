@@ -22,3 +22,7 @@ go.work.sum
 .vscode/
 *.swp
 .DS_Store
+/cartograph
+/runs/
+/web/node_modules/
+.env
