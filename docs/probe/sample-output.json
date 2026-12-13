@@ -1,0 +1,181 @@
+{
+  "probe_version": "0.1.0",
+  "collected_at": "2026-12-13T09:16:03Z",
+  "hostname": {
+    "value": "vm",
+    "status": "known",
+    "source": "go:os.Hostname",
+    "observed_at": "2026-12-13T09:16:03Z"
+  },
+  "os": "linux/amd64",
+  "interfaces": [
+    {
+      "name": "lo",
+      "index": 1,
+      "admin_state": {
+        "value": "up",
+        "status": "known",
+        "source": "go:net.Interfaces (IFF_UP flag)",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "oper_state": {
+        "value": "unknown",
+        "status": "known",
+        "source": "/sys/class/net/lo/operstate",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "mac": {
+        "value": null,
+        "status": "unknown",
+        "source": "go:net.Interfaces",
+        "observed_at": "2026-12-13T09:16:03Z",
+        "note": "interface has no hardware address (normal for loopback and tunnels)"
+      },
+      "mtu": {
+        "value": 65536,
+        "status": "known",
+        "source": "go:net.Interfaces",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "ipv4": {
+        "value": [
+          {
+            "cidr": "127.0.0.1/8",
+            "address": "127.0.0.1",
+            "prefix_length": 8,
+            "netmask": "255.0.0.0",
+            "network": "127.0.0.0",
+            "broadcast": "127.255.255.255"
+          }
+        ],
+        "status": "known",
+        "source": "go:net.Interfaces Addrs()",
+        "observed_at": "2026-12-13T09:16:03Z"
+      }
+    },
+    {
+      "name": "ifb0",
+      "index": 2,
+      "admin_state": {
+        "value": "down",
+        "status": "known",
+        "source": "go:net.Interfaces (IFF_UP flag)",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "oper_state": {
+        "value": "down",
+        "status": "known",
+        "source": "/sys/class/net/ifb0/operstate",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "mac": {
+        "value": "16:1b:53:bb:2c:1e",
+        "status": "known",
+        "source": "go:net.Interfaces",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "mtu": {
+        "value": 1500,
+        "status": "known",
+        "source": "go:net.Interfaces",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "ipv4": {
+        "value": [],
+        "status": "known",
+        "source": "go:net.Interfaces Addrs()",
+        "observed_at": "2026-12-13T09:16:03Z"
+      }
+    },
+    {
+      "name": "ifb1",
+      "index": 3,
+      "admin_state": {
+        "value": "down",
+        "status": "known",
+        "source": "go:net.Interfaces (IFF_UP flag)",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "oper_state": {
+        "value": "down",
+        "status": "known",
+        "source": "/sys/class/net/ifb1/operstate",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "mac": {
+        "value": "2a:06:83:b0:d4:2d",
+        "status": "known",
+        "source": "go:net.Interfaces",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "mtu": {
+        "value": 1500,
+        "status": "known",
+        "source": "go:net.Interfaces",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "ipv4": {
+        "value": [],
+        "status": "known",
+        "source": "go:net.Interfaces Addrs()",
+        "observed_at": "2026-12-13T09:16:03Z"
+      }
+    },
+    {
+      "name": "eth0",
+      "index": 4,
+      "admin_state": {
+        "value": "up",
+        "status": "known",
+        "source": "go:net.Interfaces (IFF_UP flag)",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "oper_state": {
+        "value": "up",
+        "status": "known",
+        "source": "/sys/class/net/eth0/operstate",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "mac": {
+        "value": "02:fc:00:00:00:01",
+        "status": "known",
+        "source": "go:net.Interfaces",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "mtu": {
+        "value": 1400,
+        "status": "known",
+        "source": "go:net.Interfaces",
+        "observed_at": "2026-12-13T09:16:03Z"
+      },
+      "ipv4": {
+        "value": [
+          {
+            "cidr": "192.0.2.2/24",
+            "address": "192.0.2.2",
+            "prefix_length": 24,
+            "netmask": "255.255.255.0",
+            "network": "192.0.2.0",
+            "broadcast": "192.0.2.255"
+          }
+        ],
+        "status": "known",
+        "source": "go:net.Interfaces Addrs()",
+        "observed_at": "2026-12-13T09:16:03Z"
+      }
+    }
+  ],
+  "default_gateway": {
+    "value": [
+      {
+        "interface": "eth0",
+        "gateway": "192.0.2.1",
+        "metric": 0
+      }
+    ],
+    "status": "known",
+    "source": "/proc/net/route",
+    "observed_at": "2026-12-13T09:16:03Z"
+  },
+  "errors": []
+}
