@@ -31,8 +31,8 @@ import (
 	"github.com/infccna-hash/Cartograph/internal/diff"
 	"github.com/infccna-hash/Cartograph/internal/discover"
 	"github.com/infccna-hash/Cartograph/internal/probe"
+	"github.com/infccna-hash/Cartograph/internal/rundir"
 	"github.com/infccna-hash/Cartograph/internal/snmp"
-	"github.com/infccna-hash/Cartograph/internal/store"
 	"github.com/infccna-hash/Cartograph/internal/sweep"
 	"github.com/infccna-hash/Cartograph/internal/topology"
 )
@@ -52,6 +52,8 @@ func main() {
 		err = runRender(os.Args[2:], os.Stdout)
 	case "diff":
 		err = runDiff(os.Args[2:], os.Stdout)
+	case "collect":
+		err = runCollect(os.Args[2:])
 	case "version", "--version":
 		fmt.Println("cartograph", version)
 	case "help", "-h", "--help":
@@ -74,6 +76,7 @@ Commands:
   discover   sweep, poll and map the networks in --scope
   render     print a saved topology.json as text, Mermaid or Graphviz
   diff       compare two topology.json files: what changed?
+  collect    run discovery on a schedule, keep history, sync to the server
   version    print the version
 
 Run "cartograph <command> -h" for the options of a command.
@@ -164,27 +167,7 @@ func runDiscover(args []string) error {
 }
 
 func writeRun(dir string, res *discover.Result) error {
-	fw, err := store.Create(filepath.Join(dir, "facts.jsonl"))
-	if err != nil {
-		return err
-	}
-	if err := fw.Append(res.Facts...); err != nil {
-		fw.Close()
-		return err
-	}
-	if err := fw.Close(); err != nil {
-		return err
-	}
-	if err := writeJSON(filepath.Join(dir, "devices.json"), res.Devices); err != nil {
-		return err
-	}
-	if err := writeJSON(filepath.Join(dir, "topology.json"), res.Topology); err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(dir, "topology.mmd"), []byte(topology.Mermaid(res.Topology)), 0o644); err != nil {
-		return err
-	}
-	return os.WriteFile(filepath.Join(dir, "topology.dot"), []byte(topology.DOT(res.Topology)), 0o644)
+	return rundir.Write(dir, res.Facts, res.Devices, res.Topology)
 }
 
 func saveRecording(dir string, rec *snmp.Recorder, res *discover.Result, arpPath string) error {
@@ -206,14 +189,6 @@ func saveRecording(dir string, rec *snmp.Recorder, res *discover.Result, arpPath
 		}
 	}
 	return nil
-}
-
-func writeJSON(path string, v any) error {
-	b, err := json.MarshalIndent(v, "", "  ")
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(path, append(b, '\n'), 0o644)
 }
 
 func runRender(args []string, out io.Writer) error {

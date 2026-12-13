@@ -35,6 +35,8 @@
       "interfaces": [
         {
           "name": "GigabitEthernet0/0",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "alias": "to R2 Gi0/0",
           "admin_status": "up",
           "oper_status": "up",
@@ -45,6 +47,8 @@
         },
         {
           "name": "GigabitEthernet0/1",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "alias": "to SW1 Gi0/0",
           "admin_status": "up",
           "oper_status": "up",
@@ -55,28 +59,50 @@
         },
         {
           "name": "GigabitEthernet0/2",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "down",
           "oper_status": "down",
           "mac": "50:00:00:01:00:02"
         },
         {
           "name": "GigabitEthernet0/3",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "down",
           "oper_status": "down",
           "mac": "50:00:00:01:00:03"
         },
         {
           "name": "Null0",
+          "mtu": 1500,
+          "speed_mbps": 10000,
           "admin_status": "up",
           "oper_status": "up"
         },
         {
           "name": "Loopback0",
+          "mtu": 1514,
+          "speed_mbps": 8000,
           "admin_status": "up",
           "oper_status": "up",
           "ips": [
             "1.1.1.1/32"
           ]
+        }
+      ],
+      "ospf_neighbors": [
+        {
+          "address": "10.0.12.2",
+          "router_id": "2.2.2.2",
+          "state": "full",
+          "port": "GigabitEthernet0/0"
+        },
+        {
+          "address": "192.168.99.2",
+          "router_id": "2.2.2.2",
+          "state": "full",
+          "port": "GigabitEthernet0/1"
         }
       ],
       "evidence": [
@@ -120,6 +146,8 @@
       "interfaces": [
         {
           "name": "GigabitEthernet0/0",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "alias": "to R1 Gi0/0",
           "admin_status": "up",
           "oper_status": "up",
@@ -130,6 +158,8 @@
         },
         {
           "name": "GigabitEthernet0/1",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "alias": "to SW2 Gi0/0",
           "admin_status": "up",
           "oper_status": "up",
@@ -140,6 +170,8 @@
         },
         {
           "name": "GigabitEthernet0/2",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "up",
           "mac": "50:00:00:02:00:02",
@@ -149,22 +181,48 @@
         },
         {
           "name": "GigabitEthernet0/3",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "down",
           "oper_status": "down",
           "mac": "50:00:00:02:00:03"
         },
         {
           "name": "Null0",
+          "mtu": 1500,
+          "speed_mbps": 10000,
           "admin_status": "up",
           "oper_status": "up"
         },
         {
           "name": "Loopback0",
+          "mtu": 1514,
+          "speed_mbps": 8000,
           "admin_status": "up",
           "oper_status": "up",
           "ips": [
             "2.2.2.2/32"
           ]
+        }
+      ],
+      "ospf_neighbors": [
+        {
+          "address": "10.0.12.1",
+          "router_id": "1.1.1.1",
+          "state": "full",
+          "port": "GigabitEthernet0/0"
+        },
+        {
+          "address": "10.0.23.3",
+          "router_id": "3.3.3.3",
+          "state": "full",
+          "port": "GigabitEthernet0/2"
+        },
+        {
+          "address": "192.168.99.1",
+          "router_id": "1.1.1.1",
+          "state": "full",
+          "port": "GigabitEthernet0/1"
         }
       ],
       "evidence": [
@@ -223,6 +281,8 @@
       "interfaces": [
         {
           "name": "GigabitEthernet0/0",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "alias": "to R1 Gi0/1",
           "admin_status": "up",
           "oper_status": "up",
@@ -235,6 +295,8 @@
         },
         {
           "name": "GigabitEthernet0/1",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "alias": "to SW2 Gi0/1",
           "admin_status": "up",
           "oper_status": "up",
@@ -246,6 +308,8 @@
         },
         {
           "name": "GigabitEthernet0/2",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "alias": "to SW2 Gi0/2",
           "admin_status": "up",
           "oper_status": "up",
@@ -257,6 +321,8 @@
         },
         {
           "name": "GigabitEthernet0/3",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "down",
           "mac": "50:00:00:03:00:03",
@@ -265,6 +331,8 @@
         },
         {
           "name": "GigabitEthernet1/0",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "up",
           "mac": "50:00:00:03:00:04",
@@ -276,6 +344,8 @@
         },
         {
           "name": "GigabitEthernet1/1",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "down",
           "mac": "50:00:00:03:00:05",
@@ -284,6 +354,8 @@
         },
         {
           "name": "GigabitEthernet1/2",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "down",
           "mac": "50:00:00:03:00:06",
@@ -292,6 +364,8 @@
         },
         {
           "name": "GigabitEthernet1/3",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "down",
           "mac": "50:00:00:03:00:07",
@@ -300,11 +374,15 @@
         },
         {
           "name": "Null0",
+          "mtu": 1500,
+          "speed_mbps": 10000,
           "admin_status": "up",
           "oper_status": "up"
         },
         {
           "name": "Vlan1",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "up",
           "mac": "50:00:00:03:80:01",
@@ -343,6 +421,8 @@
       "interfaces": [
         {
           "name": "GigabitEthernet0/0",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "alias": "to R2 Gi0/1",
           "admin_status": "up",
           "oper_status": "up",
@@ -355,6 +435,8 @@
         },
         {
           "name": "GigabitEthernet0/1",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "alias": "to SW1 Gi0/1",
           "admin_status": "up",
           "oper_status": "up",
@@ -366,6 +448,8 @@
         },
         {
           "name": "GigabitEthernet0/2",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "alias": "to SW1 Gi0/2",
           "admin_status": "up",
           "oper_status": "up",
@@ -377,6 +461,8 @@
         },
         {
           "name": "GigabitEthernet0/3",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "down",
           "mac": "50:00:00:04:00:03",
@@ -385,6 +471,8 @@
         },
         {
           "name": "GigabitEthernet1/0",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "up",
           "mac": "50:00:00:04:00:04",
@@ -396,6 +484,8 @@
         },
         {
           "name": "GigabitEthernet1/1",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "down",
           "mac": "50:00:00:04:00:05",
@@ -404,6 +494,8 @@
         },
         {
           "name": "GigabitEthernet1/2",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "down",
           "mac": "50:00:00:04:00:06",
@@ -412,6 +504,8 @@
         },
         {
           "name": "GigabitEthernet1/3",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "down",
           "mac": "50:00:00:04:00:07",
@@ -420,11 +514,15 @@
         },
         {
           "name": "Null0",
+          "mtu": 1500,
+          "speed_mbps": 10000,
           "admin_status": "up",
           "oper_status": "up"
         },
         {
           "name": "Vlan1",
+          "mtu": 1500,
+          "speed_mbps": 1000,
           "admin_status": "up",
           "oper_status": "up",
           "mac": "50:00:00:04:80:01",

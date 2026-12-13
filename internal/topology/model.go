@@ -91,13 +91,24 @@ type Device struct {
 	Addresses    []string    `json:"addresses,omitempty"` // "192.168.99.1/24 on GigabitEthernet0/1"
 	MACs         []string    `json:"macs,omitempty"`      // hosts: MACs seen in ARP tables
 	Interfaces   []Interface `json:"interfaces,omitempty"`
+	OSPF         []OSPFPeer  `json:"ospf_neighbors,omitempty"`
 	Evidence     []Evidence  `json:"evidence"`
 	Notes        []string    `json:"notes,omitempty"`
+}
+
+// OSPFPeer is one OSPF neighbor as the device reports it.
+type OSPFPeer struct {
+	Address  string `json:"address"`
+	RouterID string `json:"router_id"`
+	State    string `json:"state"`
+	Port     string `json:"port,omitempty"`
 }
 
 // Interface is a port of a polled device.
 type Interface struct {
 	Name  string   `json:"name"`
+	MTU   int      `json:"mtu,omitempty"`
+	Speed uint64   `json:"speed_mbps,omitempty"`
 	Alias string   `json:"alias,omitempty"`
 	Admin string   `json:"admin_status,omitempty"`
 	Oper  string   `json:"oper_status,omitempty"`

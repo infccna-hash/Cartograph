@@ -104,7 +104,7 @@ func (b *builder) addPolledDevices() {
 		ifByIndex := map[int]*Interface{}
 		for _, i := range d.Interfaces {
 			dev.Interfaces = append(dev.Interfaces, Interface{
-				Name: i.Label(), Alias: i.Alias, Admin: i.Admin, Oper: i.Oper, MAC: i.MAC,
+				Name: i.Label(), Alias: i.Alias, Admin: i.Admin, Oper: i.Oper, MAC: i.MAC, MTU: i.MTU, Speed: i.SpeedMbps,
 			})
 			if i.MAC != "" {
 				b.macOwner[i.MAC] = id
@@ -121,6 +121,9 @@ func (b *builder) addPolledDevices() {
 				i.IPs = append(i.IPs, fmt.Sprintf("%s/%d", a.IP, a.Prefix))
 			}
 			dev.Addresses = append(dev.Addresses, fmt.Sprintf("%s/%d on %s", a.IP, a.Prefix, label))
+		}
+		for _, n := range d.OSPF {
+			dev.OSPF = append(dev.OSPF, OSPFPeer{Address: n.Address, RouterID: n.RouterID, State: n.State, Port: n.Port})
 		}
 		for _, w := range d.Warnings {
 			// Empty-CDP on a non-Cisco box is normal; still worth showing.

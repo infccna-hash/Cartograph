@@ -36,6 +36,10 @@ type Device struct {
 	FDB       []FDBEntry `json:"fdb,omitempty"`
 	STP       []STPEntry `json:"stp,omitempty"`
 
+	// Monitoring (Milestone 003).
+	Counters []Counters     `json:"counters,omitempty"`
+	OSPF     []OSPFNeighbor `json:"ospf_neighbors,omitempty"`
+
 	// Problems that did not stop the poll, e.g. "LLDP-MIB returned nothing".
 	Warnings []string `json:"warnings"`
 }
@@ -153,6 +157,8 @@ func Poll(ctx context.Context, w snmp.Walker, target string) (*Device, error) {
 	d.ARP = collectARP(walkCol)
 
 	collectL2(ctx, w, target, d, walkCol)
+	d.Counters = collectCounters(walkCol)
+	d.OSPF = collectOSPF(walkCol, d)
 
 	lldp := collectLLDP(ctx, w, target, d)
 	cdp := collectCDP(ctx, w, target, d)

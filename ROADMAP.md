@@ -47,7 +47,7 @@ Autonomy level for the whole first year: **Observe → Understand → Recommend*
 
 **Acceptance test:** add VLANs, inter-VLAN routing and two Linux servers to the GNS3 lab ([docs/lab/gns3-lab-002.md](docs/lab/gns3-lab-002.md)); Cartograph places each server on the right switch port and VLAN. Passes on the simulated `testdata/lab-002`.
 
-## Milestone 003: Monitoring (days 31-45)
+## Milestone 003: Monitoring (days 31-45, built)
 
 **Goal:** the collector runs continuously and keeps history.
 
@@ -55,6 +55,8 @@ Autonomy level for the whole first year: **Observe → Understand → Recommend*
 - local queue that keeps working offline (the JSON Lines store grows into a real local queue with rotation)
 - OSPF neighbor state (OSPF-MIB), routing table summary
 - first central component: a small Go server with PostgreSQL that receives facts from collectors over HTTPS and stores history; sync resumes after a disconnect
+
+Guide: [docs/monitoring.md](docs/monitoring.md).
 
 ## Milestone 004: Failure detection (days 46-60)
 

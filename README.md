@@ -14,6 +14,9 @@ Every value Cartograph reports carries its evidence: what was seen, where it was
 |---|---|---|
 | **netprobe**: reports this Linux host's interfaces, IPv4 addresses and default gateway as JSON | v0.1 | [cmd/netprobe/README.md](cmd/netprobe/README.md) |
 | **cartograph discover**: finds the devices in a network (ICMP, ARP, SNMP, LLDP, CDP) and maps the topology, marking each device and link verified, reported, observed or inferred, with evidence | v0.1 (Milestone 001) | [cmd/cartograph/README.md](cmd/cartograph/README.md) |
+| **cartograph collect**: runs discovery on a schedule, reads counters and OSPF neighbors, keeps local history, syncs through an offline-first outbox | v0.1 (Milestone 003) | [docs/monitoring.md](docs/monitoring.md) |
+| **cartograph-server**: central store (PostgreSQL) and HTTP API for all collectors | v0.1 (Milestone 003) | [docs/monitoring.md](docs/monitoring.md) |
+
 
 What comes next, milestone by milestone: [ROADMAP.md](ROADMAP.md). The GNS3 lab used to validate discovery: [docs/lab/gns3-lab-001.md](docs/lab/gns3-lab-001.md).
 

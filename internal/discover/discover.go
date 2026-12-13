@@ -237,6 +237,15 @@ func deviceFacts(run string, d *collect.Device) []store.Record {
 		}
 		out = append(out, rec(n.Protocol+".neighbor."+n.LocalPort, table, n))
 	}
+	for _, c := range d.Counters {
+		out = append(out, rec(fmt.Sprintf("if.%d.counters", c.IfIndex), "ifTable+ifXTable", c))
+	}
+	for _, n := range d.OSPF {
+		out = append(out, rec("ospf.neighbor."+n.Address, "ospfNbrTable", n))
+	}
+	for _, f := range d.FDB {
+		out = append(out, rec(fmt.Sprintf("fdb.%d.%s", f.VLAN, f.MAC), "dot1dTpFdbTable", f))
+	}
 	for _, w := range d.Warnings {
 		out = append(out, store.Record{Run: run, Subject: d.Target, Attribute: "snmp.warning",
 			Fact: probe.Fact{Value: w, Status: probe.StatusKnown, Source: "cartograph", ObservedAt: at}})
