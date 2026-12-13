@@ -58,6 +58,10 @@ appears (`baseline-deviation`), and again when it disappears
 five minutes later with one failure. `go test ./internal/events` checks that
 each produces exactly the expected events and nothing more.
 
+The simulated scenarios use IOSv port names (R1-R2 on Gi0/0). In the real
+lab with c7200 routers and IOU switches, the same link is R1 Gi1/0 to R2
+Gi1/0 and PC1 hangs off SW2 Et0/3 (see [gns3-lab-001.md](lab/gns3-lab-001.md)).
+
 | Scenario | What breaks | Reproduce it in GNS3 lab 001 |
 |---|---|---|
 | `healthy` | nothing (counters grow): **no event allowed** | leave it running |
