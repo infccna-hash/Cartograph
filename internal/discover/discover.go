@@ -44,6 +44,9 @@ type Options struct {
 	Concurrency int       // parallel SNMP polls
 	Log         io.Writer // progress messages; nil for silence
 	RunID       string
+	// CollectorIPs are this machine's own addresses (marks "us" on the map,
+	// which is where impact analysis starts).
+	CollectorIPs []string
 }
 
 // Result is everything a run produced.
@@ -82,6 +85,7 @@ func Run(ctx context.Context, o Options) (*Result, error) {
 	res := &Result{}
 	in := &res.Input
 	in.GeneratedAt = probe.Now()
+	in.CollectorIPs = o.CollectorIPs
 	in.SNMPFailures = map[string]string{}
 	for _, s := range scope {
 		in.Scope = append(in.Scope, s.String())

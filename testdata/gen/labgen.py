@@ -416,6 +416,8 @@ def write_lab(lab, out, note):
         for ip in lab["ping"]:
             if ip not in dead_ips:
                 f.write(ip + "\n")
+    with open(os.path.join(out, "collector.txt"), "w") as f:
+        f.write("# SYNTHETIC: the collector's own addresses\n192.168.99.100\n")
     with open(os.path.join(out, "arp.txt"), "w") as f:
         f.write("IP address       HW type     Flags       HW address            Mask     Device\n")
         rows = [("192.168.99.1", "50:00:00:01:00:01"), ("192.168.99.2", "50:00:00:02:00:01"),

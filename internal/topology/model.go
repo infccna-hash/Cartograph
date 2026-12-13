@@ -39,6 +39,7 @@ type Topology struct {
 	Schema      string    `json:"schema"`
 	GeneratedAt string    `json:"generated_at"`
 	Scope       []string  `json:"scope"`
+	Collector   string    `json:"collector,omitempty"` // device ID of the collector on the map, if found
 	Summary     Summary   `json:"summary"`
 	Devices     []Device  `json:"devices"`
 	Links       []Link    `json:"links"`

@@ -59,6 +59,7 @@ func runCollect(args []string) error {
 			o.Walker = snmp.NewReplay(filepath.Join(dir, "snmp"))
 			o.Pinger = sweep.ReplayPinger{Path: filepath.Join(dir, "icmp.txt")}
 			o.ARPPath = filepath.Join(dir, "arp.txt")
+			o.CollectorIPs = discover.ReadCollectorFile(filepath.Join(dir, "collector.txt"))
 		}
 	} else {
 		client, err := snmpFlags.client()
@@ -67,6 +68,7 @@ func runCollect(args []string) error {
 		}
 		c.Options.Walker = client
 		c.Options.Pinger = sweep.ICMPPinger{Timeout: *pingTimeout}
+		c.Options.CollectorIPs = discover.LocalIPv4()
 	}
 	if *server != "" {
 		token := os.Getenv("CARTOGRAPH_COLLECTOR_TOKEN")

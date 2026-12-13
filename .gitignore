@@ -24,3 +24,4 @@ go.work.sum
 .DS_Store
 /cartograph
 /runs/
+/web/node_modules/

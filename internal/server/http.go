@@ -42,6 +42,7 @@ const MaxBatchBytes = 64 << 20
 //	GET  /api/v1/collectors                      known collectors
 //	GET  /api/v1/collectors/{id}/runs            run history, newest first
 //	GET  /api/v1/collectors/{id}/topology        latest topology (?run=<id> for an older one)
+//	GET  /api/v1/collectors/{id}/diagnoses       latest diagnoses (?run=<id> for an older run)
 //	GET  /api/v1/events?collector=&device=&since=&limit=
 //	GET  /api/v1/facts?collector=&subject=&attribute=&limit=
 //	GET  /healthz                                liveness probe
@@ -156,6 +157,16 @@ func (s *Server) collectorSub(w http.ResponseWriter, r *http.Request) {
 	case "topology":
 		t, _, err := s.Store.Topology(r.Context(), id, r.URL.Query().Get("run"))
 		s.respond(w, t, err)
+	case "diagnoses":
+		// Stored as the collector computed them (the "diagnoses.json" extra).
+		raw, run, err := s.Store.Extra(r.Context(), id, r.URL.Query().Get("run"), "diagnoses.json")
+		if err == nil {
+			w.Header().Set("X-Cartograph-Run", run)
+			w.Header().Set("Content-Type", "application/json")
+			w.Write(raw)
+			return
+		}
+		s.respond(w, nil, err)
 	default:
 		httpError(w, http.StatusNotFound, "unknown path")
 	}

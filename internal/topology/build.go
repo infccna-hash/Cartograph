@@ -21,6 +21,7 @@ type Input struct {
 	ARPTime      string
 	Devices      []*collect.Device // devices that answered SNMP
 	SNMPFailures map[string]string // address -> why SNMP failed
+	CollectorIPs []string          // the collector's own addresses, to find "us" on the map
 }
 
 // builder holds the work-in-progress map while Build runs.
@@ -470,6 +471,18 @@ func (b *builder) finish(segments []Segment) *Topology {
 		}
 	}
 	t.Summary.Segments = len(t.Segments)
+	for _, ip := range b.in.CollectorIPs {
+		id := "host:" + ip
+		if owner, ok := b.ownerOf[ip]; ok {
+			id = owner
+		}
+		for i := range t.Devices {
+			if t.Devices[i].ID == id && t.Collector == "" {
+				t.Collector = id
+				t.Devices[i].Notes = append(t.Devices[i].Notes, "this is the Cartograph collector itself")
+			}
+		}
+	}
 	t.VLANs = b.vlanList()
 	for _, ip := range sortedKeys(b.in.SNMPFailures) {
 		why := b.in.SNMPFailures[ip]

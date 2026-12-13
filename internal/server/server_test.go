@@ -28,7 +28,7 @@ func batch(collector, run, generated string) *api.Batch {
 		Events: []events.Event{{Key: "interface-down|dev:r1|Gi0/0|" + run, Kind: "interface-down", Severity: "critical",
 			Device: "dev:r1", ObservedAt: generated, Summary: "R1 Gi0/0 went down"}},
 	}
-	b.SetExtra("diagnoses", []string{"example"})
+	b.SetExtra("diagnoses.json", []string{"example"})
 	return b
 }
 
@@ -60,7 +60,7 @@ func storeSuite(t *testing.T, s Store) {
 	if _, _, err := s.Topology(ctx, "nobody", ""); err != ErrNotFound {
 		t.Errorf("unknown collector: %v", err)
 	}
-	if raw, id, err := s.Extra(ctx, "lab-a", "", "diagnoses"); err != nil || id != "run2" || string(raw) != `["example"]` {
+	if raw, id, err := s.Extra(ctx, "lab-a", "", "diagnoses.json"); err != nil || id != "run2" || string(raw) != `["example"]` {
 		t.Errorf("extra: %s %s %v", raw, id, err)
 	}
 	ev, _ := s.Events(ctx, EventQuery{Collector: "lab-a"})
@@ -141,5 +141,23 @@ func TestViewToken(t *testing.T) {
 		if rec.Code != c.code {
 			t.Errorf("%s: %d, want %d", c.url, rec.Code, c.code)
 		}
+	}
+}
+
+func TestDiagnosesRoute(t *testing.T) {
+	s := &Server{Store: NewMemory(), Tokens: map[string]string{"lab-a": tokA}}
+	h := s.Handler()
+	if code := post(t, h, tokA, batch("lab-a", "r1", "2026-12-13T09:00:00Z")); code != http.StatusOK {
+		t.Fatalf("ingest: %d", code)
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/collectors/lab-a/diagnoses", nil))
+	if rec.Code != 200 || rec.Header().Get("X-Cartograph-Run") != "r1" || !bytes.Contains(rec.Body.Bytes(), []byte("example")) {
+		t.Errorf("diagnoses: %d %q %s", rec.Code, rec.Header().Get("X-Cartograph-Run"), rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/collectors/nobody/diagnoses", nil))
+	if rec.Code != 404 {
+		t.Errorf("unknown collector: %d", rec.Code)
 	}
 }

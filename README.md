@@ -16,6 +16,8 @@ Every value Cartograph reports carries its evidence: what was seen, where it was
 | **cartograph discover**: finds the devices in a network (ICMP, ARP, SNMP, LLDP, CDP) and maps the topology, marking each device and link verified, reported, observed or inferred, with evidence | v0.1 (Milestone 001) | [cmd/cartograph/README.md](cmd/cartograph/README.md) |
 | **cartograph collect**: runs discovery on a schedule, reads counters and OSPF neighbors, keeps local history, syncs through an offline-first outbox | v0.1 (Milestone 003) | [docs/monitoring.md](docs/monitoring.md) |
 | **cartograph-server**: central store (PostgreSQL) and HTTP API for all collectors | v0.1 (Milestone 003) | [docs/monitoring.md](docs/monitoring.md) |
+| **cartograph events**: what changed between two runs (link down, OSPF lost, errors...), with evidence | v0.1 (Milestone 004) | [docs/failure-detection.md](docs/failure-detection.md) |
+| **cartograph diagnose** and the **web UI**: why it changed, with evidence, impact and recommendations | v0.1 (Milestone 005) | [docs/diagnosis.md](docs/diagnosis.md) |
 
 
 What comes next, milestone by milestone: [ROADMAP.md](ROADMAP.md). The GNS3 lab used to validate discovery: [docs/lab/gns3-lab-001.md](docs/lab/gns3-lab-001.md).
@@ -39,8 +41,9 @@ Needs Go 1.21 or newer. netprobe uses the standard library only; cartograph adds
 ## Repository layout
 
 ```
-cmd/            one folder per program: netprobe, cartograph (a server comes later)
+cmd/            one folder per program: netprobe, cartograph (collector + CLI), cartograph-server
 internal/       Go packages shared by those programs (Go forbids other repos from importing them)
+web/            the browser UI (React + TypeScript), embedded into cartograph-server
 docs/learning/  daily learning journal (day-001.md, day-002.md, ...)
 docs/probe/     probe sample output and notes
 docs/lab/       GNS3 validation labs, with device configs and acceptance checklists

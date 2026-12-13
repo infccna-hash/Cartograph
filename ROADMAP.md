@@ -68,7 +68,7 @@ Guide: [docs/monitoring.md](docs/monitoring.md).
 
 Guide: [docs/failure-detection.md](docs/failure-detection.md). Seven simulated scenarios in `testdata/scenarios/` pass; the real-lab recordings are still to come.
 
-## Milestone 005: Diagnosis (days 61-75)
+## Milestone 005: Diagnosis (days 61-75, built)
 
 **Goal:** explain a symptom: "why can PC1 not reach the server?"
 
@@ -76,6 +76,8 @@ Guide: [docs/failure-detection.md](docs/failure-detection.md). Seven simulated s
 - rule-based diagnosis with an explicit evidence chain; every conclusion lists its facts and its confidence
 - recommendations for the administrator (autonomy level 4, still no automatic changes)
 - a simple web UI (React + TypeScript) to browse the topology, events and diagnoses
+
+Guide: [docs/diagnosis.md](docs/diagnosis.md). All seven simulated scenarios are explained by the right rule; the real-lab recordings are still to come.
 
 ## Milestone 006: First integrated release (days 76-90)
 

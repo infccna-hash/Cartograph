@@ -56,6 +56,8 @@ func main() {
 		err = runCollect(os.Args[2:])
 	case "events":
 		err = runEvents(os.Args[2:], os.Stdout)
+	case "diagnose":
+		err = runDiagnose(os.Args[2:], os.Stdout)
 	case "version", "--version":
 		fmt.Println("cartograph", version)
 	case "help", "-h", "--help":
@@ -80,6 +82,7 @@ Commands:
   diff       compare two topology.json files: what changed?
   collect    run discovery on a schedule, keep history, sync to the server
   events     compare two run folders: interface down, OSPF lost, errors rising...
+  diagnose   explain what went wrong between two runs, with evidence and advice
   version    print the version
 
 Run "cartograph <command> -h" for the options of a command.
@@ -128,6 +131,7 @@ func runDiscover(args []string) error {
 		if _, err := os.Stat(opts.ARPPath); err != nil {
 			opts.ARPPath = ""
 		}
+		opts.CollectorIPs = discover.ReadCollectorFile(filepath.Join(*replay, "collector.txt"))
 		fmt.Fprintf(os.Stderr, "REPLAY MODE: answers come from %s, not from the network\n", *replay)
 	} else {
 		client, err := snmpFlags.client()
@@ -141,6 +145,7 @@ func runDiscover(args []string) error {
 		}
 		opts.Walker = w
 		opts.Pinger = sweep.ICMPPinger{Timeout: *pingTimeout}
+		opts.CollectorIPs = discover.LocalIPv4()
 	}
 
 	// Ctrl-C cancels cleanly instead of killing the program mid-write.
@@ -184,6 +189,10 @@ func saveRecording(dir string, rec *snmp.Recorder, res *discover.Result, arpPath
 	sort.Strings(ips)
 	icmp := "# addresses that answered ICMP echo, recorded " + probe.Now() + "\n" + strings.Join(ips, "\n") + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "icmp.txt"), []byte(icmp), 0o644); err != nil {
+		return err
+	}
+	local := "# this collector's own addresses\n" + strings.Join(res.Input.CollectorIPs, "\n") + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "collector.txt"), []byte(local), 0o644); err != nil {
 		return err
 	}
 	if arpPath != "" {

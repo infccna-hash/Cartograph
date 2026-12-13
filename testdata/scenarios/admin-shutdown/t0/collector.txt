@@ -1,0 +1,2 @@
+# SYNTHETIC: the collector's own addresses
+192.168.99.100
