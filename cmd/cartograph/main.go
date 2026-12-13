@@ -54,6 +54,8 @@ func main() {
 		err = runDiff(os.Args[2:], os.Stdout)
 	case "collect":
 		err = runCollect(os.Args[2:])
+	case "events":
+		err = runEvents(os.Args[2:], os.Stdout)
 	case "version", "--version":
 		fmt.Println("cartograph", version)
 	case "help", "-h", "--help":
@@ -77,6 +79,7 @@ Commands:
   render     print a saved topology.json as text, Mermaid or Graphviz
   diff       compare two topology.json files: what changed?
   collect    run discovery on a schedule, keep history, sync to the server
+  events     compare two run folders: interface down, OSPF lost, errors rising...
   version    print the version
 
 Run "cartograph <command> -h" for the options of a command.

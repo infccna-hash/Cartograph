@@ -58,13 +58,15 @@ Autonomy level for the whole first year: **Observe → Understand → Recommend*
 
 Guide: [docs/monitoring.md](docs/monitoring.md).
 
-## Milestone 004: Failure detection (days 46-60)
+## Milestone 004: Failure detection (days 46-60, built)
 
 **Goal:** notice when the network departs from its normal state, with evidence.
 
 - events: link down, neighbor lost, OSPF adjacency down, error counters rising, device unreachable
 - desired vs actual: compare the current topology to a saved baseline (the digital twin)
 - deliberate failure scenarios in the GNS3 lab (shut a link, wrong VLAN, mismatched subnet mask, OSPF area mismatch), each recorded as a replay test
+
+Guide: [docs/failure-detection.md](docs/failure-detection.md). Seven simulated scenarios in `testdata/scenarios/` pass; the real-lab recordings are still to come.
 
 ## Milestone 005: Diagnosis (days 61-75)
 

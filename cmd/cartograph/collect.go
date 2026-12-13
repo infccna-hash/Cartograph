@@ -37,7 +37,12 @@ func runCollect(args []string) error {
 	pingTimeout := fs.Duration("ping-timeout", time.Second, "time to wait for ping replies per round")
 	arpPath := fs.String("arp", sweep.ProcNetARP, "the collector's ARP cache")
 	maxHosts := fs.Int("max-hosts", discover.DefaultMaxHosts, "refuse scopes with more addresses than this")
+	basePath := fs.String("baseline", "", "a topology.json accepted as the desired state; deviations become events")
 	fs.Parse(args)
+	baseline, err := loadBaseline(*basePath)
+	if err != nil {
+		return err
+	}
 
 	if len(scope) == 0 {
 		return errors.New("--scope is required: Cartograph only contacts networks you explicitly allow")
@@ -45,7 +50,7 @@ func runCollect(args []string) error {
 	c := &collector.Collector{
 		ID: *id, DataDir: *data, Interval: *interval, KeepRuns: *keep, Cycles: *cycles, Log: os.Stderr,
 		Options: discover.Options{Scope: scope, Seeds: seeds, ARPPath: *arpPath, MaxHosts: *maxHosts},
-		Analyse: analyse,
+		Analyse: analyser(baseline),
 	}
 	if len(replays) > 0 {
 		fmt.Fprintf(os.Stderr, "REPLAY MODE: %d recorded scenario(s), not the network\n", len(replays))

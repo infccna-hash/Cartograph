@@ -454,8 +454,8 @@ def sc_ospf_mtu(lab):
     """R2 Gi0/0 MTU changed to 1400: the link stays up but OSPF sticks in EXSTART."""
     port_of(lab, "R2", "Gi0/0")["mtu"] = 1400
     d = lab["devices"]
-    d["R1"]["ospf"] = [(ip, rid, 4 if ip == "10.0.12.2" else s) for ip, rid, s in d["R1"]["ospf"]]
-    d["R2"]["ospf"] = [(ip, rid, 4 if ip == "10.0.12.1" else s) for ip, rid, s in d["R2"]["ospf"]]
+    d["R1"]["ospf"] = [(ip, rid, 5 if ip == "10.0.12.2" else s) for ip, rid, s in d["R1"]["ospf"]]
+    d["R2"]["ospf"] = [(ip, rid, 5 if ip == "10.0.12.1" else s) for ip, rid, s in d["R2"]["ospf"]]
 
 
 def sc_subnet_mismatch(lab):
