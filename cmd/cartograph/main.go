@@ -114,7 +114,9 @@ func runDiscover(args []string) error {
 		return errors.New("--scope is required: Cartograph only contacts networks you explicitly allow")
 	}
 
-	runID := time.Now().UTC().Format("20060102T150405Z")
+	// Milliseconds, like the collector, so two runs in the same second do
+	// not overwrite each other's folder.
+	runID := time.Now().UTC().Format("20060102T150405.000Z")
 	opts := discover.Options{
 		Scope: scope, Seeds: seeds, ARPPath: *arpPath, MaxHosts: *maxHosts, RunID: runID,
 	}

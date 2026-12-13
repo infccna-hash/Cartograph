@@ -356,6 +356,13 @@ func (b *builder) addHosts() {
 		}
 	}
 	for ip, h := range hosts {
+		// NETWORKING NOTE: a router keeps an ARP entry for hours (4 h by
+		// default on Cisco IOS) after the host is gone. An address seen ONLY
+		// in a device's ARP cache, that did not answer ping, may be stale.
+		// Say so instead of presenting it as a live host.
+		if _, pinged := b.in.Reachable[ip]; !pinged {
+			h.dev.Notes = append(h.dev.Notes, "did not answer ping: known only from ARP caches, which keep entries for hours after a host is gone, so it may no longer exist")
+		}
 		for mac := range h.macs {
 			h.dev.MACs = append(h.dev.MACs, mac)
 		}

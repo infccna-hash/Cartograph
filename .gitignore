@@ -25,3 +25,4 @@ go.work.sum
 /cartograph
 /runs/
 /web/node_modules/
+.env

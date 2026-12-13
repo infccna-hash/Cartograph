@@ -79,7 +79,7 @@ Guide: [docs/failure-detection.md](docs/failure-detection.md). Seven simulated s
 
 Guide: [docs/diagnosis.md](docs/diagnosis.md). All seven simulated scenarios are explained by the right rule; the real-lab recordings are still to come.
 
-## Milestone 006: First integrated release (days 76-90)
+## Milestone 006: First integrated release (days 76-90, built)
 
 **Goal:** something another engineer could install.
 
@@ -87,6 +87,8 @@ Guide: [docs/diagnosis.md](docs/diagnosis.md). All seven simulated scenarios are
 - documented install on Ubuntu, upgrade and backup
 - the full GNS3 validation network passes: discovery, monitoring, every recorded failure scenario detected and explained
 - release notes, known limits
+
+Built: `Dockerfile` (server and collector targets), `docker-compose.yml`, [docs/install.md](docs/install.md), CI in `.github/workflows/ci.yml`, [CHANGELOG.md](CHANGELOG.md). Still to do before tagging v0.1.0: run [docs/testing/end-to-end.md](docs/testing/end-to-end.md) on the real GNS3 lab and add its recordings as tests.
 
 ## Later (after day 90)
 

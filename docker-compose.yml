@@ -1,0 +1,63 @@
+# Cartograph, self-hosted: PostgreSQL + central server + one collector.
+#
+#   cp .env.example .env      # then put real secrets in .env
+#   docker compose up -d --build
+#   open http://127.0.0.1:8080
+#
+# See docs/install.md for the details, upgrades and backups.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cartograph
+      POSTGRES_USER: cartograph
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cartograph -d cartograph"]
+      interval: 5s
+      retries: 20
+
+  server:
+    build: { context: ., target: server }
+    image: cartograph-server:${CARTOGRAPH_VERSION:-0.1.0}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      CARTOGRAPH_DB: postgres://cartograph:${POSTGRES_PASSWORD}@db:5432/cartograph?sslmode=disable
+      CARTOGRAPH_TOKENS: ${CARTOGRAPH_COLLECTOR_ID:-lab}=${CARTOGRAPH_COLLECTOR_TOKEN:?set CARTOGRAPH_COLLECTOR_TOKEN in .env}
+      CARTOGRAPH_VIEW_TOKEN: ${CARTOGRAPH_VIEW_TOKEN:-}
+    # Published on localhost only. To reach it from other machines, change
+    # to "8080:8080", set CARTOGRAPH_VIEW_TOKEN, and put TLS in front.
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  collector:
+    build: { context: ., target: collector }
+    image: cartograph-collector:${CARTOGRAPH_VERSION:-0.1.0}
+    restart: unless-stopped
+    depends_on: [server]
+    network_mode: host          # sees the lab networks and the host's ARP cache
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]          # ICMP echo only; Cartograph never changes the network
+    environment:
+      CARTOGRAPH_COLLECTOR_TOKEN: ${CARTOGRAPH_COLLECTOR_TOKEN}
+      CARTOGRAPH_SNMP_COMMUNITY: ${CARTOGRAPH_SNMP_COMMUNITY:-}
+      CARTOGRAPH_SNMP_AUTH_PASS: ${CARTOGRAPH_SNMP_AUTH_PASS:-}
+      CARTOGRAPH_SNMP_PRIV_PASS: ${CARTOGRAPH_SNMP_PRIV_PASS:-}
+    volumes:
+      - collector:/data
+    # Edit the scope for your network. Add --snmp-version 3 --v3-user ... for SNMPv3.
+    command: >
+      --id ${CARTOGRAPH_COLLECTOR_ID:-lab}
+      --server http://127.0.0.1:8080
+      --interval ${CARTOGRAPH_INTERVAL:-5m}
+      ${CARTOGRAPH_SCOPE_FLAGS:---scope 192.168.99.0/24 --scope 10.0.12.0/30}
+
+volumes:
+  db:
+  collector:

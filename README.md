@@ -38,6 +38,16 @@ go build -o cartograph ./cmd/cartograph
 
 Needs Go 1.21 or newer. netprobe uses the standard library only; cartograph adds two dependencies, `github.com/gosnmp/gosnmp` (SNMP) and `golang.org/x/net` (ICMP).
 
+### Everything at once (Docker)
+
+```bash
+cp .env.example .env && nano .env      # set the secrets and your --scope
+docker compose up -d --build           # PostgreSQL + server + collector
+# UI on http://127.0.0.1:8080
+```
+
+Install, upgrade and backup: [docs/install.md](docs/install.md). Testing the whole thing on the GNS3 lab, step by step from Milestone 001: [docs/testing/end-to-end.md](docs/testing/end-to-end.md). What changed: [CHANGELOG.md](CHANGELOG.md).
+
 ## Repository layout
 
 ```
