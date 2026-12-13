@@ -1,0 +1,793 @@
+{
+  "schema": "cartograph.topology/v1",
+  "generated_at": "2026-12-13T09:00:00Z",
+  "scope": [
+    "192.168.99.0/24",
+    "10.0.12.0/30"
+  ],
+  "summary": {
+    "network_devices": 5,
+    "hosts": 2,
+    "links_verified": 5,
+    "links_reported": 1,
+    "segments": 3,
+    "devices_verified": 4,
+    "devices_reported": 1
+  },
+  "devices": [
+    {
+      "id": "dev:r1",
+      "kind": "network-device",
+      "name": "R1.lab.local",
+      "status": "verified",
+      "management_ip": "192.168.99.1",
+      "platform": "Cisco IOS Software, IOSv Software (VIOS-ADVENTERPRISEK9-M), Version 15.9(3)M6, RELEASE SOFTWARE (fc1)",
+      "sys_object_id": "1.3.6.1.4.1.9.1.1041",
+      "addresses": [
+        "1.1.1.1/32 on Loopback0",
+        "10.0.12.1/30 on GigabitEthernet0/0",
+        "192.168.99.1/24 on GigabitEthernet0/1"
+      ],
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "alias": "to R2 Gi0/0",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:01:00:00",
+          "ips": [
+            "10.0.12.1/30"
+          ]
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "alias": "to SW1 Gi0/0",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:01:00:01",
+          "ips": [
+            "192.168.99.1/24"
+          ]
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "admin_status": "down",
+          "oper_status": "down",
+          "mac": "50:00:00:01:00:02"
+        },
+        {
+          "name": "GigabitEthernet0/3",
+          "admin_status": "down",
+          "oper_status": "down",
+          "mac": "50:00:00:01:00:03"
+        },
+        {
+          "name": "Null0",
+          "admin_status": "up",
+          "oper_status": "up"
+        },
+        {
+          "name": "Loopback0",
+          "admin_status": "up",
+          "oper_status": "up",
+          "ips": [
+            "1.1.1.1/32"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.1:sysName",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "answered SNMP at 192.168.99.1 with sysName \"R1.lab.local\""
+        },
+        {
+          "source": "icmp:10.0.12.1",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "replied to ICMP echo at 10.0.12.1"
+        },
+        {
+          "source": "icmp:192.168.99.1",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "replied to ICMP echo at 192.168.99.1"
+        }
+      ],
+      "notes": [
+        "SNMP did not answer at its other address 10.0.12.1"
+      ]
+    },
+    {
+      "id": "dev:r2",
+      "kind": "network-device",
+      "name": "R2.lab.local",
+      "status": "verified",
+      "management_ip": "192.168.99.2",
+      "platform": "Cisco IOS Software, IOSv Software (VIOS-ADVENTERPRISEK9-M), Version 15.9(3)M6, RELEASE SOFTWARE (fc1)",
+      "sys_object_id": "1.3.6.1.4.1.9.1.1041",
+      "addresses": [
+        "2.2.2.2/32 on Loopback0",
+        "10.0.12.2/30 on GigabitEthernet0/0",
+        "10.0.23.2/24 on GigabitEthernet0/2",
+        "192.168.99.2/24 on GigabitEthernet0/1"
+      ],
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "alias": "to R1 Gi0/0",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:02:00:00",
+          "ips": [
+            "10.0.12.2/30"
+          ]
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "alias": "to SW2 Gi0/0",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:02:00:01",
+          "ips": [
+            "192.168.99.2/24"
+          ]
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "alias": "to R3 Gi0/0",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:02:00:02",
+          "ips": [
+            "10.0.23.2/24"
+          ]
+        },
+        {
+          "name": "GigabitEthernet0/3",
+          "admin_status": "down",
+          "oper_status": "down",
+          "mac": "50:00:00:02:00:03"
+        },
+        {
+          "name": "Null0",
+          "admin_status": "up",
+          "oper_status": "up"
+        },
+        {
+          "name": "Loopback0",
+          "admin_status": "up",
+          "oper_status": "up",
+          "ips": [
+            "2.2.2.2/32"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.2:sysName",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "answered SNMP at 192.168.99.2 with sysName \"R2.lab.local\""
+        },
+        {
+          "source": "icmp:10.0.12.2",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "replied to ICMP echo at 10.0.12.2"
+        },
+        {
+          "source": "icmp:192.168.99.2",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "replied to ICMP echo at 192.168.99.2"
+        }
+      ],
+      "notes": [
+        "SNMP did not answer at its other address 10.0.12.2"
+      ]
+    },
+    {
+      "id": "dev:r3",
+      "kind": "network-device",
+      "name": "R3.lab.local",
+      "status": "reported",
+      "management_ip": "10.0.23.3",
+      "platform": "Cisco IOS Software, Version 15",
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.2:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "announced via LLDP as \"R3.lab.local\" (mgmt 10.0.23.3)"
+        }
+      ],
+      "notes": [
+        "known only from a neighbor's LLDP/CDP announcement; not polled (outside scope, or SNMP did not answer)"
+      ]
+    },
+    {
+      "id": "dev:sw1",
+      "kind": "network-device",
+      "name": "SW1.lab.local",
+      "status": "verified",
+      "management_ip": "192.168.99.11",
+      "platform": "Cisco IOS Software, vios_l2 Software (vios_l2-ADVENTERPRISEK9-M), Experimental Version 15.2(20200924:215240)",
+      "sys_object_id": "1.3.6.1.4.1.9.1.1208",
+      "addresses": [
+        "192.168.99.11/24 on Vlan1"
+      ],
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "alias": "to R1 Gi0/1",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:03:00:00"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "alias": "to SW2 Gi0/1",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:03:00:01"
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "alias": "to SW2 Gi0/2",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:03:00:02"
+        },
+        {
+          "name": "GigabitEthernet0/3",
+          "admin_status": "up",
+          "oper_status": "down",
+          "mac": "50:00:00:03:00:03"
+        },
+        {
+          "name": "GigabitEthernet1/0",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:03:00:04"
+        },
+        {
+          "name": "GigabitEthernet1/1",
+          "admin_status": "up",
+          "oper_status": "down",
+          "mac": "50:00:00:03:00:05"
+        },
+        {
+          "name": "GigabitEthernet1/2",
+          "admin_status": "up",
+          "oper_status": "down",
+          "mac": "50:00:00:03:00:06"
+        },
+        {
+          "name": "GigabitEthernet1/3",
+          "admin_status": "up",
+          "oper_status": "down",
+          "mac": "50:00:00:03:00:07"
+        },
+        {
+          "name": "Null0",
+          "admin_status": "up",
+          "oper_status": "up"
+        },
+        {
+          "name": "Vlan1",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:03:80:01",
+          "ips": [
+            "192.168.99.11/24"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.11:sysName",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "answered SNMP at 192.168.99.11 with sysName \"SW1.lab.local\""
+        },
+        {
+          "source": "icmp:192.168.99.11",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "replied to ICMP echo at 192.168.99.11"
+        }
+      ]
+    },
+    {
+      "id": "dev:sw2",
+      "kind": "network-device",
+      "name": "SW2.lab.local",
+      "status": "verified",
+      "management_ip": "192.168.99.12",
+      "platform": "Cisco IOS Software, vios_l2 Software (vios_l2-ADVENTERPRISEK9-M), Experimental Version 15.2(20200924:215240)",
+      "sys_object_id": "1.3.6.1.4.1.9.1.1208",
+      "addresses": [
+        "192.168.99.12/24 on Vlan1"
+      ],
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "alias": "to R2 Gi0/1",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:04:00:00"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "alias": "to SW1 Gi0/1",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:04:00:01"
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "alias": "to SW1 Gi0/2",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:04:00:02"
+        },
+        {
+          "name": "GigabitEthernet0/3",
+          "admin_status": "up",
+          "oper_status": "down",
+          "mac": "50:00:00:04:00:03"
+        },
+        {
+          "name": "GigabitEthernet1/0",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:04:00:04"
+        },
+        {
+          "name": "GigabitEthernet1/1",
+          "admin_status": "up",
+          "oper_status": "down",
+          "mac": "50:00:00:04:00:05"
+        },
+        {
+          "name": "GigabitEthernet1/2",
+          "admin_status": "up",
+          "oper_status": "down",
+          "mac": "50:00:00:04:00:06"
+        },
+        {
+          "name": "GigabitEthernet1/3",
+          "admin_status": "up",
+          "oper_status": "down",
+          "mac": "50:00:00:04:00:07"
+        },
+        {
+          "name": "Null0",
+          "admin_status": "up",
+          "oper_status": "up"
+        },
+        {
+          "name": "Vlan1",
+          "admin_status": "up",
+          "oper_status": "up",
+          "mac": "50:00:00:04:80:01",
+          "ips": [
+            "192.168.99.12/24"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.12:sysName",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "answered SNMP at 192.168.99.12 with sysName \"SW2.lab.local\""
+        },
+        {
+          "source": "icmp:192.168.99.12",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "replied to ICMP echo at 192.168.99.12"
+        }
+      ]
+    },
+    {
+      "id": "host:192.168.99.100",
+      "kind": "host",
+      "name": "192.168.99.100",
+      "status": "observed",
+      "management_ip": "192.168.99.100",
+      "macs": [
+        "0c:4d:7e:aa:00:64"
+      ],
+      "evidence": [
+        {
+          "source": "icmp:192.168.99.100",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "replied to ICMP echo"
+        },
+        {
+          "source": "snmp:192.168.99.1:ipNetToMediaTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "R1.lab.local ARP cache: 192.168.99.100 is at 0c:4d:7e:aa:00:64 on GigabitEthernet0/1"
+        },
+        {
+          "source": "snmp:192.168.99.11:ipNetToMediaTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "SW1.lab.local ARP cache: 192.168.99.100 is at 0c:4d:7e:aa:00:64 on Vlan1"
+        }
+      ],
+      "notes": [
+        "identity unknown: no SNMP answer (SNMP off, wrong community, or not a managed device)",
+        "SNMP poll failed: 192.168.99.100: no SNMP response (replay: no 192.168.99.100.walk file)"
+      ]
+    },
+    {
+      "id": "host:192.168.99.50",
+      "kind": "host",
+      "name": "192.168.99.50",
+      "status": "observed",
+      "management_ip": "192.168.99.50",
+      "macs": [
+        "00:50:79:66:68:00"
+      ],
+      "evidence": [
+        {
+          "source": "icmp:192.168.99.50",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "replied to ICMP echo"
+        },
+        {
+          "source": "file:/proc/net/arp",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "collector ARP cache: 192.168.99.50 is at 00:50:79:66:68:00 (via ens3)"
+        },
+        {
+          "source": "snmp:192.168.99.2:ipNetToMediaTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "R2.lab.local ARP cache: 192.168.99.50 is at 00:50:79:66:68:00 on GigabitEthernet0/1"
+        },
+        {
+          "source": "snmp:192.168.99.12:ipNetToMediaTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "SW2.lab.local ARP cache: 192.168.99.50 is at 00:50:79:66:68:00 on Vlan1"
+        }
+      ],
+      "notes": [
+        "identity unknown: no SNMP answer (SNMP off, wrong community, or not a managed device)",
+        "SNMP poll failed: 192.168.99.50: no SNMP response (replay: no 192.168.99.50.walk file)"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "dev:r1/gigabitethernet0/0\u003c-\u003edev:r2/gigabitethernet0/0",
+      "a": {
+        "device": "dev:r1",
+        "port": "GigabitEthernet0/0"
+      },
+      "b": {
+        "device": "dev:r2",
+        "port": "GigabitEthernet0/0"
+      },
+      "status": "verified",
+      "protocols": [
+        "cdp",
+        "lldp"
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.1:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: R1.lab.local hears \"R2.lab.local\" port \"Gi0/0\" on its Gi0/0"
+        },
+        {
+          "source": "snmp:192.168.99.1:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: R1.lab.local hears \"R2.lab.local\" port \"GigabitEthernet0/0\" on its GigabitEthernet0/0"
+        },
+        {
+          "source": "snmp:192.168.99.2:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: R2.lab.local hears \"R1.lab.local\" port \"Gi0/0\" on its Gi0/0"
+        },
+        {
+          "source": "snmp:192.168.99.2:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: R2.lab.local hears \"R1.lab.local\" port \"GigabitEthernet0/0\" on its GigabitEthernet0/0"
+        }
+      ]
+    },
+    {
+      "id": "dev:r1/gigabitethernet0/1\u003c-\u003edev:sw1/gigabitethernet0/0",
+      "a": {
+        "device": "dev:r1",
+        "port": "GigabitEthernet0/1"
+      },
+      "b": {
+        "device": "dev:sw1",
+        "port": "GigabitEthernet0/0"
+      },
+      "status": "verified",
+      "protocols": [
+        "cdp",
+        "lldp"
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.1:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: R1.lab.local hears \"SW1.lab.local\" port \"Gi0/0\" on its Gi0/1"
+        },
+        {
+          "source": "snmp:192.168.99.1:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: R1.lab.local hears \"SW1.lab.local\" port \"GigabitEthernet0/0\" on its GigabitEthernet0/1"
+        },
+        {
+          "source": "snmp:192.168.99.11:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: SW1.lab.local hears \"R1.lab.local\" port \"Gi0/1\" on its Gi0/0"
+        },
+        {
+          "source": "snmp:192.168.99.11:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: SW1.lab.local hears \"R1.lab.local\" port \"GigabitEthernet0/1\" on its GigabitEthernet0/0"
+        }
+      ]
+    },
+    {
+      "id": "dev:r2/gigabitethernet0/1\u003c-\u003edev:sw2/gigabitethernet0/0",
+      "a": {
+        "device": "dev:r2",
+        "port": "GigabitEthernet0/1"
+      },
+      "b": {
+        "device": "dev:sw2",
+        "port": "GigabitEthernet0/0"
+      },
+      "status": "verified",
+      "protocols": [
+        "cdp",
+        "lldp"
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.2:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: R2.lab.local hears \"SW2.lab.local\" port \"Gi0/0\" on its Gi0/1"
+        },
+        {
+          "source": "snmp:192.168.99.2:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: R2.lab.local hears \"SW2.lab.local\" port \"GigabitEthernet0/0\" on its GigabitEthernet0/1"
+        },
+        {
+          "source": "snmp:192.168.99.12:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: SW2.lab.local hears \"R2.lab.local\" port \"Gi0/1\" on its Gi0/0"
+        },
+        {
+          "source": "snmp:192.168.99.12:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: SW2.lab.local hears \"R2.lab.local\" port \"GigabitEthernet0/1\" on its GigabitEthernet0/0"
+        }
+      ]
+    },
+    {
+      "id": "dev:r2/gigabitethernet0/2\u003c-\u003edev:r3/gigabitethernet0/0",
+      "a": {
+        "device": "dev:r2",
+        "port": "GigabitEthernet0/2"
+      },
+      "b": {
+        "device": "dev:r3",
+        "port": "Gi0/0"
+      },
+      "status": "reported",
+      "protocols": [
+        "cdp",
+        "lldp"
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.2:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: R2.lab.local hears \"R3.lab.local\" port \"Gi0/0\" on its Gi0/2"
+        },
+        {
+          "source": "snmp:192.168.99.2:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: R2.lab.local hears \"R3.lab.local\" port \"GigabitEthernet0/0\" on its GigabitEthernet0/2"
+        }
+      ],
+      "notes": [
+        "only one end could be polled, so the link cannot be confirmed from the other side"
+      ]
+    },
+    {
+      "id": "dev:sw1/gigabitethernet0/1\u003c-\u003edev:sw2/gigabitethernet0/1",
+      "a": {
+        "device": "dev:sw1",
+        "port": "GigabitEthernet0/1"
+      },
+      "b": {
+        "device": "dev:sw2",
+        "port": "GigabitEthernet0/1"
+      },
+      "status": "verified",
+      "protocols": [
+        "cdp",
+        "lldp"
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.11:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: SW1.lab.local hears \"SW2.lab.local\" port \"Gi0/1\" on its Gi0/1"
+        },
+        {
+          "source": "snmp:192.168.99.11:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: SW1.lab.local hears \"SW2.lab.local\" port \"GigabitEthernet0/1\" on its GigabitEthernet0/1"
+        },
+        {
+          "source": "snmp:192.168.99.12:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: SW2.lab.local hears \"SW1.lab.local\" port \"Gi0/1\" on its Gi0/1"
+        },
+        {
+          "source": "snmp:192.168.99.12:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: SW2.lab.local hears \"SW1.lab.local\" port \"GigabitEthernet0/1\" on its GigabitEthernet0/1"
+        }
+      ]
+    },
+    {
+      "id": "dev:sw1/gigabitethernet0/2\u003c-\u003edev:sw2/gigabitethernet0/2",
+      "a": {
+        "device": "dev:sw1",
+        "port": "GigabitEthernet0/2"
+      },
+      "b": {
+        "device": "dev:sw2",
+        "port": "GigabitEthernet0/2"
+      },
+      "status": "verified",
+      "protocols": [
+        "cdp",
+        "lldp"
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.11:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: SW1.lab.local hears \"SW2.lab.local\" port \"Gi0/2\" on its Gi0/2"
+        },
+        {
+          "source": "snmp:192.168.99.11:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: SW1.lab.local hears \"SW2.lab.local\" port \"GigabitEthernet0/2\" on its GigabitEthernet0/2"
+        },
+        {
+          "source": "snmp:192.168.99.12:lldpRemTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "LLDP: SW2.lab.local hears \"SW1.lab.local\" port \"Gi0/2\" on its Gi0/2"
+        },
+        {
+          "source": "snmp:192.168.99.12:cdpCacheTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "CDP: SW2.lab.local hears \"SW1.lab.local\" port \"GigabitEthernet0/2\" on its GigabitEthernet0/2"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "network": "10.0.12.0/30",
+      "status": "inferred",
+      "members": [
+        {
+          "device": "dev:r1",
+          "port": "GigabitEthernet0/0",
+          "ip": "10.0.12.1",
+          "basis": "configured"
+        },
+        {
+          "device": "dev:r2",
+          "port": "GigabitEthernet0/0",
+          "ip": "10.0.12.2",
+          "basis": "configured"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.1:ipAddrTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "R1.lab.local has 10.0.12.1/30 on GigabitEthernet0/0"
+        },
+        {
+          "source": "snmp:192.168.99.2:ipAddrTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "R2.lab.local has 10.0.12.2/30 on GigabitEthernet0/0"
+        }
+      ]
+    },
+    {
+      "network": "10.0.23.0/24",
+      "status": "inferred",
+      "members": [
+        {
+          "device": "dev:r2",
+          "port": "GigabitEthernet0/2",
+          "ip": "10.0.23.2",
+          "basis": "configured"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.2:ipAddrTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "R2.lab.local has 10.0.23.2/24 on GigabitEthernet0/2"
+        }
+      ],
+      "notes": [
+        "only one polled device is configured in this subnet"
+      ]
+    },
+    {
+      "network": "192.168.99.0/24",
+      "status": "inferred",
+      "members": [
+        {
+          "device": "dev:r1",
+          "port": "GigabitEthernet0/1",
+          "ip": "192.168.99.1",
+          "basis": "configured"
+        },
+        {
+          "device": "dev:r2",
+          "port": "GigabitEthernet0/1",
+          "ip": "192.168.99.2",
+          "basis": "configured"
+        },
+        {
+          "device": "dev:sw1",
+          "port": "Vlan1",
+          "ip": "192.168.99.11",
+          "basis": "configured"
+        },
+        {
+          "device": "dev:sw2",
+          "port": "Vlan1",
+          "ip": "192.168.99.12",
+          "basis": "configured"
+        },
+        {
+          "device": "host:192.168.99.50",
+          "ip": "192.168.99.50",
+          "basis": "address-in-subnet"
+        },
+        {
+          "device": "host:192.168.99.100",
+          "ip": "192.168.99.100",
+          "basis": "address-in-subnet"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "snmp:192.168.99.1:ipAddrTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "R1.lab.local has 192.168.99.1/24 on GigabitEthernet0/1"
+        },
+        {
+          "source": "snmp:192.168.99.2:ipAddrTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "R2.lab.local has 192.168.99.2/24 on GigabitEthernet0/1"
+        },
+        {
+          "source": "snmp:192.168.99.11:ipAddrTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "SW1.lab.local has 192.168.99.11/24 on Vlan1"
+        },
+        {
+          "source": "snmp:192.168.99.12:ipAddrTable",
+          "observed_at": "2026-12-13T09:00:00Z",
+          "detail": "SW2.lab.local has 192.168.99.12/24 on Vlan1"
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

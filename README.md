@@ -13,6 +13,9 @@ Every value Cartograph reports carries its evidence: what was seen, where it was
 | Component | Status | Docs |
 |---|---|---|
 | **netprobe**: reports this Linux host's interfaces, IPv4 addresses and default gateway as JSON | v0.1 | [cmd/netprobe/README.md](cmd/netprobe/README.md) |
+| **cartograph discover**: finds the devices in a network (ICMP, ARP, SNMP, LLDP, CDP) and maps the topology, marking each device and link verified, reported, observed or inferred, with evidence | v0.1 (Milestone 001) | [cmd/cartograph/README.md](cmd/cartograph/README.md) |
+
+What comes next, milestone by milestone: [ROADMAP.md](ROADMAP.md). The GNS3 lab used to validate discovery: [docs/lab/gns3-lab-001.md](docs/lab/gns3-lab-001.md).
 
 ## Quick start (Ubuntu)
 
@@ -22,15 +25,21 @@ cd Cartograph
 go test ./...                        # run all tests
 go build -o netprobe ./cmd/netprobe  # build the probe
 ./netprobe                           # print the JSON report
+
+go build -o cartograph ./cmd/cartograph
+# no lab needed: replay the simulated GNS3 lab in testdata/lab-001
+./cartograph discover --scope 192.168.99.0/24 --scope 10.0.12.0/30 --replay testdata/lab-001
 ```
 
-Needs Go 1.21 or newer. Standard library only, no root needed.
+Needs Go 1.21 or newer. netprobe uses the standard library only; cartograph adds two dependencies, `github.com/gosnmp/gosnmp` (SNMP) and `golang.org/x/net` (ICMP).
 
 ## Repository layout
 
 ```
-cmd/            one folder per program (netprobe today; more collectors and a server later)
+cmd/            one folder per program: netprobe, cartograph (a server comes later)
 internal/       Go packages shared by those programs (Go forbids other repos from importing them)
 docs/learning/  daily learning journal (day-001.md, day-002.md, ...)
 docs/probe/     probe sample output and notes
+docs/lab/       GNS3 validation labs, with device configs and acceptance checklists
+testdata/       recorded or simulated network scenarios replayed by the tests
 ```

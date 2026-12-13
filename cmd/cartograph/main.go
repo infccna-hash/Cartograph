@@ -1,0 +1,294 @@
+// Command cartograph discovers a network and draws its topology.
+//
+//	cartograph discover --scope 192.168.99.0/24 --community <ro-community>
+//	cartograph discover --scope 192.168.99.0/24 --replay testdata/lab-001
+//	cartograph render   --in runs/<id>/topology.json --format text|mermaid|dot
+//
+// Every run writes a folder runs/<run-id>/ with:
+//
+//	facts.jsonl     every observation, with source and timestamp (the evidence)
+//	devices.json    the raw SNMP snapshot of each device
+//	topology.json   the map: devices, links, segments, each with a status
+//	topology.mmd    the map as a Mermaid diagram
+//	topology.dot    the map as a Graphviz diagram
+//	recording/      (with --record) the raw answers, replayable with --replay
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/infccna-hash/Cartograph/internal/discover"
+	"github.com/infccna-hash/Cartograph/internal/probe"
+	"github.com/infccna-hash/Cartograph/internal/snmp"
+	"github.com/infccna-hash/Cartograph/internal/store"
+	"github.com/infccna-hash/Cartograph/internal/sweep"
+	"github.com/infccna-hash/Cartograph/internal/topology"
+)
+
+const version = "0.1.0"
+
+func main() {
+	if len(os.Args) < 2 {
+		usage(os.Stderr)
+		os.Exit(2)
+	}
+	var err error
+	switch os.Args[1] {
+	case "discover":
+		err = runDiscover(os.Args[2:])
+	case "render":
+		err = runRender(os.Args[2:], os.Stdout)
+	case "version", "--version":
+		fmt.Println("cartograph", version)
+	case "help", "-h", "--help":
+		usage(os.Stdout)
+	default:
+		fmt.Fprintf(os.Stderr, "unknown command %q\n\n", os.Args[1])
+		usage(os.Stderr)
+		os.Exit(2)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "cartograph:", err)
+		os.Exit(1)
+	}
+}
+
+func usage(w io.Writer) {
+	fmt.Fprint(w, `cartograph `+version+`: discover a network and map its topology (read-only)
+
+Commands:
+  discover   sweep, poll and map the networks in --scope
+  render     print a saved topology.json as text, Mermaid or Graphviz
+  version    print the version
+
+Run "cartograph <command> -h" for the options of a command.
+`)
+}
+
+// listFlag lets a flag be given several times: --scope a --scope b.
+type listFlag []string
+
+func (l *listFlag) String() string     { return strings.Join(*l, ",") }
+func (l *listFlag) Set(v string) error { *l = append(*l, v); return nil }
+
+func runDiscover(args []string) error {
+	fs := flag.NewFlagSet("discover", flag.ExitOnError)
+	var scope, seeds listFlag
+	fs.Var(&scope, "scope", "network Cartograph may contact, CIDR (repeatable, required), e.g. 192.168.99.0/24")
+	fs.Var(&seeds, "seed", "extra address to SNMP-poll even if it does not answer ping (repeatable; must be inside scope)")
+	community := fs.String("community", "", "SNMPv2c read-only community (or set CARTOGRAPH_SNMP_COMMUNITY, which keeps it out of shell history)")
+	snmpTimeout := fs.Duration("snmp-timeout", 2*time.Second, "time to wait for each SNMP answer")
+	snmpRetries := fs.Int("snmp-retries", 1, "SNMP retries per request")
+	snmpPort := fs.Uint("snmp-port", 161, "SNMP UDP port")
+	pingTimeout := fs.Duration("ping-timeout", time.Second, "time to wait for ping replies after each round")
+	arpPath := fs.String("arp", sweep.ProcNetARP, "the collector's ARP cache to read (\"\" to skip)")
+	outDir := fs.String("out", "runs", "folder for run results")
+	replay := fs.String("replay", "", "replay a recorded scenario folder instead of using the network")
+	record := fs.Bool("record", false, "save every raw answer under <run>/recording, so the run can be replayed later")
+	maxHosts := fs.Int("max-hosts", discover.DefaultMaxHosts, "refuse scopes with more addresses than this")
+	quiet := fs.Bool("quiet", false, "no progress output")
+	fs.Parse(args)
+
+	if len(scope) == 0 {
+		return errors.New("--scope is required: Cartograph only contacts networks you explicitly allow")
+	}
+
+	runID := time.Now().UTC().Format("20060102T150405Z")
+	opts := discover.Options{
+		Scope: scope, Seeds: seeds, ARPPath: *arpPath, MaxHosts: *maxHosts, RunID: runID,
+	}
+	if !*quiet {
+		opts.Log = os.Stderr
+	}
+
+	var recorder *snmp.Recorder
+	if *replay != "" {
+		// Recorded scenario: <dir>/snmp/<ip>.walk, <dir>/icmp.txt, <dir>/arp.txt
+		opts.Walker = snmp.NewReplay(filepath.Join(*replay, "snmp"))
+		opts.Pinger = sweep.ReplayPinger{Path: filepath.Join(*replay, "icmp.txt")}
+		opts.ARPPath = filepath.Join(*replay, "arp.txt")
+		if _, err := os.Stat(opts.ARPPath); err != nil {
+			opts.ARPPath = ""
+		}
+		fmt.Fprintf(os.Stderr, "REPLAY MODE: answers come from %s, not from the network\n", *replay)
+	} else {
+		c := *community
+		if c == "" {
+			c = os.Getenv("CARTOGRAPH_SNMP_COMMUNITY")
+		}
+		if c == "" {
+			return errors.New("no SNMP community: use --community or set CARTOGRAPH_SNMP_COMMUNITY")
+		}
+		var w snmp.Walker = &snmp.Client{Community: c, Port: uint16(*snmpPort), Timeout: *snmpTimeout, Retries: *snmpRetries}
+		if *record {
+			recorder = snmp.NewRecorder(w)
+			w = recorder
+		}
+		opts.Walker = w
+		opts.Pinger = sweep.ICMPPinger{Timeout: *pingTimeout}
+	}
+
+	// Ctrl-C cancels cleanly instead of killing the program mid-write.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+
+	res, err := discover.Run(ctx, opts)
+	if err != nil {
+		return err
+	}
+
+	dir := filepath.Join(*outDir, runID)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	if err := writeRun(dir, res); err != nil {
+		return err
+	}
+	if recorder != nil {
+		if err := saveRecording(filepath.Join(dir, "recording"), recorder, res, opts.ARPPath); err != nil {
+			return fmt.Errorf("saving recording: %w", err)
+		}
+	}
+	printSummary(os.Stdout, res.Topology)
+	fmt.Printf("\nResults in %s/ (topology.json, topology.mmd, topology.dot, facts.jsonl)\n", dir)
+	return nil
+}
+
+func writeRun(dir string, res *discover.Result) error {
+	fw, err := store.Create(filepath.Join(dir, "facts.jsonl"))
+	if err != nil {
+		return err
+	}
+	if err := fw.Append(res.Facts...); err != nil {
+		fw.Close()
+		return err
+	}
+	if err := fw.Close(); err != nil {
+		return err
+	}
+	if err := writeJSON(filepath.Join(dir, "devices.json"), res.Devices); err != nil {
+		return err
+	}
+	if err := writeJSON(filepath.Join(dir, "topology.json"), res.Topology); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "topology.mmd"), []byte(topology.Mermaid(res.Topology)), 0o644); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, "topology.dot"), []byte(topology.DOT(res.Topology)), 0o644)
+}
+
+func saveRecording(dir string, rec *snmp.Recorder, res *discover.Result, arpPath string) error {
+	if err := rec.Save(filepath.Join(dir, "snmp")); err != nil {
+		return err
+	}
+	var ips []string
+	for ip := range res.Input.Reachable {
+		ips = append(ips, ip)
+	}
+	sort.Strings(ips)
+	icmp := "# addresses that answered ICMP echo, recorded " + probe.Now() + "\n" + strings.Join(ips, "\n") + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "icmp.txt"), []byte(icmp), 0o644); err != nil {
+		return err
+	}
+	if arpPath != "" {
+		if b, err := os.ReadFile(arpPath); err == nil {
+			return os.WriteFile(filepath.Join(dir, "arp.txt"), b, 0o644)
+		}
+	}
+	return nil
+}
+
+func writeJSON(path string, v any) error {
+	b, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(b, '\n'), 0o644)
+}
+
+func runRender(args []string, out io.Writer) error {
+	fs := flag.NewFlagSet("render", flag.ExitOnError)
+	in := fs.String("in", "", "topology.json to read (required)")
+	format := fs.String("format", "text", "text, mermaid or dot")
+	fs.Parse(args)
+	if *in == "" {
+		return errors.New("--in is required")
+	}
+	b, err := os.ReadFile(*in)
+	if err != nil {
+		return err
+	}
+	var t topology.Topology
+	if err := json.Unmarshal(b, &t); err != nil {
+		return fmt.Errorf("%s: %w", *in, err)
+	}
+	switch *format {
+	case "text":
+		printSummary(out, &t)
+	case "mermaid":
+		fmt.Fprint(out, topology.Mermaid(&t))
+	case "dot":
+		fmt.Fprint(out, topology.DOT(&t))
+	default:
+		return fmt.Errorf("unknown format %q (text, mermaid, dot)", *format)
+	}
+	return nil
+}
+
+// printSummary writes a short human-readable report.
+func printSummary(w io.Writer, t *topology.Topology) {
+	s := t.Summary
+	fmt.Fprintf(w, "\nCartograph topology  (scope %s, %s)\n", strings.Join(t.Scope, ", "), t.GeneratedAt)
+	fmt.Fprintf(w, "  network devices: %d (%d verified, %d reported)   hosts: %d\n",
+		s.NetworkDevices, s.DevicesVerified, s.DevicesReported, s.Hosts)
+	fmt.Fprintf(w, "  links: %d verified, %d reported   segments: %d (inferred)\n",
+		s.LinksVerified, s.LinksReported, s.Segments)
+
+	names := map[string]string{}
+	fmt.Fprintln(w, "\nDevices")
+	for _, d := range t.Devices {
+		names[d.ID] = d.Name
+		fmt.Fprintf(w, "  %-9s %-22s %-15s %s\n", d.Status, d.Name, d.ManagementIP, cut(d.Platform, 60))
+	}
+	fmt.Fprintln(w, "\nLinks")
+	if len(t.Links) == 0 {
+		fmt.Fprintln(w, "  (none: no LLDP/CDP neighbor data)")
+	}
+	for _, l := range t.Links {
+		fmt.Fprintf(w, "  %-9s %s %s  <->  %s %s   [%s]\n", l.Status,
+			names[l.A.Device], l.A.Port, names[l.B.Device], l.B.Port, strings.Join(l.Protocols, "+"))
+	}
+	fmt.Fprintln(w, "\nSegments (inferred from IP configuration)")
+	for _, sg := range t.Segments {
+		var m []string
+		for _, mem := range sg.Members {
+			m = append(m, names[mem.Device]+"="+mem.IP)
+		}
+		fmt.Fprintf(w, "  %-18s %s\n", sg.Network, strings.Join(m, ", "))
+	}
+	if len(t.Warnings) > 0 {
+		fmt.Fprintln(w, "\nWarnings")
+		for _, x := range t.Warnings {
+			fmt.Fprintln(w, "  - "+x)
+		}
+	}
+}
+
+func cut(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n-3] + "..."
+}

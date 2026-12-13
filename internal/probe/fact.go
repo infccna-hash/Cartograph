@@ -37,8 +37,13 @@ type Fact struct {
 // e.g. "2026-12-13T09:20:00Z". Using UTC avoids timezone confusion when
 // facts from many machines are compared later.
 func Now() string {
-	return time.Now().UTC().Format(time.RFC3339)
+	return Clock().UTC().Format(time.RFC3339)
 }
+
+// Clock is the time source used by Now. It is a variable so that tests can
+// replace it with a fixed time and get the same output on every run.
+// Normal code never changes it.
+var Clock = time.Now
 
 // Known builds a Fact for something we actually observed.
 func Known(value any, source string) Fact {
